@@ -2,8 +2,8 @@
 
 ***
 
-## [Weeks](https://champlain.instructure.com/courses/2476806)
+## [Weeks]()
 
-## [Canvas]()
+## [Canvas](https://champlain.instructure.com/courses/2476806)
 
 ***
