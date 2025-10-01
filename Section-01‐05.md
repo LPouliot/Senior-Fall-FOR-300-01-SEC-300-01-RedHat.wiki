@@ -361,7 +361,146 @@ In Red Hat Enterprise Linux 7 and later, four older directories in / have identi
 Earlier versions of Red Hat Enterprise Linux had distinct directories with different sets of files. In Red Hat Enterprise Linux 7 and later, the directories in / are symbolic links to the matching directories in /usr
 
 
+## Absolute Paths
 
+An absolute path is a fully qualified name that specifies the exact location of the file in the file-system hierarchy. The absolute path begins at the root (/) directory and includes each subdirectory that must be traversed to reach the specific file. Every file in a file system has a unique absolute path name, which is recognized with a simple rule: a path name with a forward slash (/) as the first character is an absolute path name.
+
+For example, the absolute path name for the system message log file is /var/log/messages. Absolute path names can be long to type, so files can also be located relative to the current working directory of your shell prompt.
+
+
+## The Current Working Directory and Relative Paths
+
+When a user logs in and opens a command window, the initial location is typically the user's home directory. System processes also have an initial directory. Users and processes change to other directories as needed. The working directory and current working directory terms refer to their current location.
+
+Similar to an absolute path, a relative path identifies a unique location, and specifies only the necessary path to reach the location from the working directory. Relative path names follow this rule: a path name with anything other than a forward slash as the first character is a relative path name. For example, relative to the /var directory, the message log file is log/messages.
+
+## Commands 
+
+```
+[user@host ~]$ pwd
+/home/user
+[user@host ~]$ ls
+Desktop  Documents  Downloads  Music  Pictures  Public  Templates  Videos
+[user@host ~]$
+```
+
+```
+[user@host ~]$ pwd
+/home/user
+[user@host ~]$ cd Videos
+[user@host Videos]$ pwd
+/home/user/Videos
+[user@host Videos]$ cd /home/user/Documents
+[user@host Documents]$ pwd
+/home/user/Documents
+[user@host Documents]$ cd
+[user@host ~]$ pwd
+/home/user
+[user@host ~]$
+```
+
+
+The touch command updates the time stamp of a file to the current date and time without otherwise modifying it.  This command is useful for creating empty files, and can be used for practice, because when you use the touch command with a file name that does not exist, the file is created. In the following example, the touch command creates practice files in the Documents and Videos subdirectories.
+
+```
+[user@host ~]$ touch Videos/blockbuster1.ogg
+[user@host ~]$ touch Videos/blockbuster2.ogg
+[user@host ~]$ touch Documents/thesis_chapter1.txt
+[user@host ~]$ touch Documents/thesis_chapter2.txt
+[user@host ~]$
+```
+
+
+The ls command has multiple options for displaying attributes on files. The most common options are -l (long listing format), -a (all files, including hidden files), and -R (recursive, to include the contents of all subdirectories).
+```
+[user@host ~]$ ls -l
+total 0
+drwxr-xr-x. 2 user user 6 Mar  2 02:45 Desktop
+drwxr-xr-x. 2 user user 6 Mar  2 02:45 Documents
+drwxr-xr-x. 2 user user 6 Mar  2 02:45 Downloads
+drwxr-xr-x. 2 user user 6 Mar  2 02:45 Music
+drwxr-xr-x. 2 user user 6 Mar  2 02:45 Pictures
+drwxr-xr-x. 2 user user 6 Mar  2 02:45 Public
+drwxr-xr-x. 2 user user 6 Mar  2 02:45 Templates
+drwxr-xr-x. 2 user user 6 Mar  2 02:45 Videos
+[user@host ~]$ ls -la
+total 40
+drwx------. 17 user user 4096 Mar  2 03:07 .
+drwxr-xr-x.  4 root root   35 Feb 10 10:48 ..
+drwxr-xr-x.  4 user user   27 Mar  2 03:01 .ansible
+-rw-------.  1 user user  444 Mar  2 04:32 .bash_history
+-rw-r--r--.  1 user user   18 Aug  9  2021 .bash_logout
+-rw-r--r--.  1 user user  141 Aug  9  2021 .bash_profile
+-rw-r--r--.  1 user user  492 Aug  9  2021 .bashrc
+drwxr-xr-x.  9 user user 4096 Mar  2 02:45 .cache
+drwxr-xr-x.  9 user user 4096 Mar  2 04:32 .config
+drwxr-xr-x.  2 user user    6 Mar  2 02:45 Desktop
+drwxr-xr-x.  2 user user    6 Mar  2 02:45 Documents
+...output omitted...
+```
+
+
+
+You can also use the tilde (~) special character in combination with other commands for better interaction with the home directory.
+```
+[user@host ~]$ cd /var/log/
+[user@host log]$ ls -l ~
+total 0
+drwxr-xr-x. 2 user user 6 Mar  2 02:45 Desktop
+drwxr-xr-x. 2 user user 6 Mar  2 02:45 Documents
+drwxr-xr-x. 2 user user 6 Mar  2 02:45 Downloads
+drwxr-xr-x. 2 user user 6 Mar  2 02:45 Music
+drwxr-xr-x. 2 user user 6 Mar  2 02:45 Pictures
+drwxr-xr-x. 2 user user 6 Mar  2 02:45 Public
+drwxr-xr-x. 2 user user 6 Mar  2 02:45 Templates
+drwxr-xr-x. 2 user user 6 Mar  2 02:45 Videos
+[user@host ~]$
+```
+
+The cd - command changes to the previous directory, where the user was previously to the current directory
+
+```
+[user@host ~]$ cd Videos
+[user@host Videos]$ pwd
+/home/user/Videos
+[user@host Videos]$ cd /home/user/Documents
+[user@host Documents]$ pwd
+/home/user/Documents
+[user@host Documents]$ cd -
+[user@host Videos]$ pwd
+/home/user/Videos
+[user@host Videos]$ cd -
+[user@host Documents]$ pwd
+/home/user/Documents
+[user@host Documents]$ cd -
+[user@host Videos]$ pwd
+/home/user/Videos
+[user@host Videos]$ cd
+[user@host ~]$
+```
+
+The cd .. command uses the (..) hidden directory to move up one level to the parent directory, without needing to know the exact parent name. The other hidden directory (.) specifies the current directory on commands where the current location is either the source or destination argument, and avoids the need to type the directory's absolute path name.
+
+```
+[user@host Videos]$ pwd
+/home/user/Videos
+[user@host Videos]$ cd .
+[user@host Videos]$ pwd
+/home/user/Videos
+[user@host Videos]$ cd ..
+[user@host ~]$ pwd
+/home/user
+[user@host ~]$ cd ..
+[user@host home]$ pwd
+/home
+[user@host home]$ cd ..
+[user@host /]$ pwd
+/
+[user@host /]$ cd
+[user@host ~]$ pwd
+/home/user
+[user@host ~]$
+```
 
 
 
