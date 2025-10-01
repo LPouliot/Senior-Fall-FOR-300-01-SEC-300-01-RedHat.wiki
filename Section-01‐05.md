@@ -1,4 +1,4 @@
-# Introduction
+# Introduction and Chapter 1
 
 ## Red Hat System Administration I
 
@@ -76,6 +76,258 @@ grade
 
 finish
 * The finish action cleans up resources that were configured during the exercise. You can take an exercise as many times as you want.
+
+
+## Red Hat Enterprise Linux Ecosystem
+
+Red Hat Enterprise Linux (RHEL) is Red Hat's commercial production-grade Linux distribution. Red Hat develops and integrates open source software into RHEL through a multistage process.
+
+<img width="794" height="510" alt="image" src="https://github.com/user-attachments/assets/e34e87fd-c55a-4436-9f3c-7b39bcc154a0" />
+
+
+The following table lists some key differences between Fedora, CentOS Stream, and RHEL.
+
+<!--StartFragment-->
+  | Fedora | CentOS Stream | RHEL
+-- | -- | -- | --
+Expected lifecycle | 12-18 months | 5 years | 10 years
+Software vendor certified | No | Usually not | Yes
+Documentation provided by | Community | Community | Red Hat
+Expert support available | No | No | Yes
+Product security team | No | No | Yes
+Security certifications | No | No | Yes
+No-cost options | Yes | Yes | Yes
+Management tools | No | No | Yes
+<!--EndFragment-->
+
+
+## References
+
+[Get Started with Red Hat Enterprise Linux](https://access.redhat.com/products/red-hat-enterprise-linux#getstarted)
+
+[No-cost Red Hat Enterprise Linux Individual Developer Subscription: FAQs](https://developers.redhat.com/articles/faqs-no-cost-red-hat-enterprise-linux#)
+
+[The Open Source Way](https://opensource.com/open-source-way)
+
+[Fedora](https://getfedora.org/)
+
+[Red Hat Universal Base Images](https://developers.redhat.com/products/rhel/ubi)
+
+[Red Hat Cloud Access](https://www.redhat.com/en/technologies/cloud-computing/cloud-access)
+
+## Summary
+
+Open source software has source code that anyone can freely use, study, modify, and share.
+
+A Linux distribution is an installable operating system that is constructed from a Linux kernel and that supports user programs and libraries.
+
+Red Hat participates in supporting and contributing code to open source projects; sponsors and integrates project software into community-driven distributions; and stabilizes the software to offer it as supported enterprise-ready products.
+
+Red Hat Enterprise Linux is the open source, enterprise-ready, commercially supported Linux distribution that Red Hat provides.
+
+A free Red Hat Developer Subscription is a useful method for obtaining learning resources and information, including developer subscriptions to Red Hat Enterprise Linux and other Red Hat products.
+
+***
+***
+
+# Chapter 2.  Access the Command Line
+
+## Log in to a Remote System
+
+In Linux, the most common way to get a shell prompt on a remote system is to use Secure Shell (SSH). Most Linux systems (including Red Hat Enterprise Linux) and macOS provide the OpenSSH command-line program ssh for this purpose.
+
+```
+[user@host ~]$ ssh remoteuser@remotehost
+remoteuser@remotehost's password: password
+[remoteuser@remotehost ~]$
+```
+
+Some systems, such as new cloud instances, for tighter security do not allow users to use a password to log in with ssh. An alternative way to authenticate to a remote machine without entering a password is through public key authentication.
+
+With this authentication method, users have a special identity file with a private key, which is equivalent to a password, and which they keep secret. Their account on the server is configured with a matching public key, which does not have to be secret. When logging in, users can configure ssh to provide the private key. If their matching public key is installed in that account on that remote server, then it logs in the user without asking for a password.
+
+In the next example, a user with a shell prompt on the host machine logs in to remotehost as remoteuser with ssh, by using the public key authentication method. The ssh command -i option is used to specify the user's private key file, which is mylab.pem. The matching public key is already set up as an authorized key in the remoteuser account.
+
+```
+[user@host ~]$ ssh -i mylab.pem remoteuser@remotehost
+[remoteuser@remotehost ~]$
+```
+
+## GNOME 
+
+The VMs RedHat Use
+
+## References
+
+GNOME Help
+
+* yelp
+
+GNOME Help: Visual Overview of GNOME
+
+* yelp help:gnome-help/shell-introduction
+
+[GNOME 40 Web Page](https://forty.gnome.org/)
+
+
+## Finish
+
+On the workstation machine, change to the student user home directory and use the lab command to complete this exercise. This step is important to ensure that resources from previous exercises do not impact upcoming exercises.
+
+```
+[student@workstation ~]$ lab finish cli-desktop
+```
+
+## Simple Commands 
+
+```
+[user@host ~]$ whoami
+user
+[user@host ~]$
+```
+
+```
+[user@host ~]$ command1 ; command2
+command1 output
+command2 output
+[user@host ~]$
+```
+
+
+Use the plus sign (+) as an argument to specify a format string for the date command.
+```
+[user@host ~]$ date
+Sun Feb 27 08:32:42 PM EST 2022
+[user@host ~]$ date +%R
+20:33
+[user@host ~]$ date +%x
+02/27/2022
+```
+
+```
+[user@host ~]$ passwd
+Changing password for user user.
+Current password: old_password
+New password: new_password
+Retype new password: new_password
+passwd: all authentication tokens updated successfully.
+```
+
+
+Linux does not require file name extensions to classify files by type. The file command scans the compiled header of a file for a 2-digit magic number and displays its type. Text files are recognized because they are not compiled.
+```
+[user@host ~]$ file /etc/passwd
+/etc/passwd: ASCII text
+[user@host ~]$ file /bin/passwd
+/bin/passwd: setuid ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=a467cb9c8fa7306d41b96a820b0178f3a9c66055, for GNU/Linux 3.2.0, stripped
+[user@host ~]$ file /home
+/home: directory
+```
+
+
+```
+[user@host ~]$ cat file1 file2
+Hello World!!
+Introduction to Linux commands.
+```
+
+
+
+The head and tail commands display the beginning and the end of a file, respectively. By default, these commands display 10 lines of the file, but they both have a -n option to specify a different number of lines.
+```
+[user@host ~]$ tail -n 3 /etc/passwd
+gdm:x:42:42::/var/lib/gdm:/sbin/nologin
+gnome-initial-setup:x:980:978::/run/gnome-initial-setup/:/sbin/nologin
+dnsmasq:x:979:977:Dnsmasq DHCP and DNS server:/var/lib/dnsmasq:/sbin/nologin
+```
+
+The wc command counts lines, words, and characters in a file. Use the -l, -w, or -c options to display only the given number of lines, words, or characters, respectively.
+```
+[user@host ~]$ wc /etc/passwd
+41   98 2338 /etc/passwd
+[user@host ~]$ wc -l /etc/passwd ; wc -l /etc/group
+41 /etc/passwd
+63 /etc/group
+[user@host ~]$ wc -c /etc/group /etc/hosts
+883 /etc/group
+114 /etc/hosts
+997 total
+```
+
+
+## Understand Tab Completion
+
+With tab completion, users can quickly complete commands or file names after typing enough at the prompt to make it unique. If the typed characters are not unique, then pressing the Tab key twice displays all commands that begin with the typed characters.
+
+
+## Write a Long Command on Multiple Lines
+
+To write one command in more than one line, use a backslash character (\), which is referred to as the escape character. The backslash character ignores the meaning of the following character.
+
+```
+[user@host ~]$ head -n 3 \
+/usr/share/dict/words \
+/usr/share/dict/linux.words
+==> /usr/share/dict/words <==
+1080
+10-point
+10th
+
+==> /usr/share/dict/linux.words <==
+1080
+10-point
+10th
+```
+
+## Display the Command History
+
+The history command displays a list of previously executed commands that are prefixed with a command number.
+
+The exclamation point character (!) is a metacharacter to expand previous commands without retyping them. The !number command expands to the command that matches the specified number. The !string command expands to the most recent command that begins with the specified string.
+
+
+```
+[user@host ~]$ history
+...output omitted...
+   23  clear
+   24  who
+   25  pwd
+   26  ls /etc
+   27  uptime
+   28  ls -l
+   29  date
+   30  history
+[user@host ~]$ !ls
+ls -l
+total 0
+drwxr-xr-x. 2 student student 6 Feb 27 19:24 Desktop
+...output omitted...
+[user@host ~]$ !26
+ls /etc
+abrt                     hosts                     pulse
+adjtime                  hosts.allow               purple
+aliases                  hosts.deny                qemu-ga
+...output omitted...
+```
+
+Use either the Esc+. or Alt+. key combination simultaneously to insert the last word of the previous command at the cursor's current location. The repeated use of the key combination replaces that text with the last word of earlier commands in history. The Alt+. key combination is particularly convenient, because you can hold down Alt and press . repeatedly to quickly cycle earlier commands.
+
+
+<!--StartFragment-->
+Shortcut | Description
+-- | --
+Ctrl+A | Jump to the beginning of the command line.
+Ctrl+E | Jump to the end of the command line.
+Ctrl+U | Clear from the cursor to the beginning of the command line.
+Ctrl+K | Clear from the cursor to the end of the command line.
+Ctrl+LeftArrow | Jump to the beginning of the previous word on the command line.
+Ctrl+RightArrow | Jump to the end of the next word on the command line.
+Ctrl+R | Search the history list of commands for a pattern.
+
+<!--EndFragment-->
+
+
+
 
 
 
