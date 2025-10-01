@@ -503,8 +503,139 @@ The cd .. command uses the (..) hidden directory to move up one level to the par
 ```
 
 
+## Command-line File Management
 
 
+The mkdir command creates one or more directories or subdirectories. It takes as an argument a list of paths to the directories that you want to create.
+```
+[user@host ~]$ cd Documents
+[user@host Documents]$ mkdir ProjectX ProjectY ProjectZ
+[user@host Documents]$ ls
+ProjectX  ProjectY ProjectZ
+```
+
+If the directory exists, or a parent directory of the directory that you are trying to create does not exist, then the mkdir command fails and it displays an error.
+
+The mkdir command -p (parent) option creates any missing parent directories for the requested destination
+
+```
+[user@host Documents]$ mkdir -p Thesis/Chapter1 Thesis/Chapter2 Thesis/Chapter3
+[user@host Documents]$ ls -R Thesis/
+Thesis/:
+Chapter1  Chapter2  Chapter3
+
+Thesis/Chapter1:
+
+Thesis/Chapter2:
+
+Thesis/Chapter3:
+```
 
 
+The cp command copies a file, and creates a file either in the current directory or in a different specified directory.
 
+By default, the cp command does not copy directories; it ignores them.
+
+```
+[user@host ~]$ cd Videos
+[user@host Videos]$ cp blockbuster1.ogg blockbuster3.ogg
+[user@host Videos]$ ls -l
+total 0
+-rw-rw-r--. 1 user user    0 Feb  8 16:23 blockbuster1.ogg
+-rw-rw-r--. 1 user user    0 Feb  8 16:24 blockbuster2.ogg
+-rw-rw-r--. 1 user user    0 Feb  8 16:34 blockbuster3.ogg
+```
+
+
+You can copy directories and their contents by using the cp command -r option. Keep in mind that you can use the . and .. special directories in command combinations
+```
+[user@host Documents]$ cd ProjectY
+[user@host ProjectY]$ cp -r ../Thesis/ .
+[user@host ProjectY]$ ls -lR
+.:
+total 0
+drwxr-xr-x. 5 user user 54 Mar  7 15:08 Thesis
+
+./Thesis:
+total 0
+drwxr-xr-x. 2 user user 6 Mar  7 15:08 Chapter1
+drwxr-xr-x. 2 user user 6 Mar  7 15:08 Chapter2
+drwxr-xr-x. 2 user user 6 Mar  7 15:08 Chapter3
+
+./Thesis/Chapter1:
+total 0
+
+./Thesis/Chapter2:
+total 0
+
+./Thesis/Chapter3:
+total 0
+```
+
+The mv command moves files from one location to another. 
+```
+[user@host Documents]$ mv thesis_chapter2.txt thesis_chapter2_reviewed.txt
+[user@host Documents]$ ls -l
+-rw-r--r--. 1 user user  7100 Mar  7 14:37 thesis_chapter1.txt
+-rw-r--r--. 1 user user 11431 Mar  7 14:39 thesis_chapter2_reviewed.txt
+...output omitted...
+```
+
+Use the mv command to move a file to a different directory.
+```
+[user@host Documents]$ ls Thesis/Chapter1
+[user@host Documents]$
+[user@host Documents]$ mv -v thesis_chapter1.txt Thesis/Chapter1
+renamed 'thesis_chapter1.txt' -> 'Thesis/Chapter1/thesis_chapter1.txt'
+[user@host Documents]$ ls Thesis/Chapter1
+thesis_chapter1.txt
+[user@host Documents]$ ls -l
+-rw-r--r--. 1 user user 11431 Mar  7 14:39 thesis_chapter2_reviewed.txt
+...output omitted...
+```
+
+The rm command removes files. By default, rm does not remove directories. You can use the rm command -r or the --recursive option to enable the rm command to remove directories and their contents. The rm -r command traverses each subdirectory first, and individually removes their files before removing each directory.
+```
+[user@host Documents]$ ls -l Thesis/Chapter1
+-rw-r--r--. 1 user user 7100 Mar  7 14:37 thesis_chapter1.txt
+[user@host Documents]$ rm Thesis/Chapter1/thesis_chapter1.txt
+[user@host Documents]$ rm Thesis/Chapter1
+rm: cannot remove 'Thesis/Chapter1': Is a directory
+[user@host Documents]$ rm -r Thesis/Chapter1
+[user@host Documents]$ ls -l Thesis
+drwxr-xr-x. 2 user user 6 Mar  7 12:37 Chapter2
+drwxr-xr-x. 2 user user 6 Mar  7 12:37 Chapter3
+```
+
+Verify your current working directory before removing a file or directory by using relative paths.
+```
+[user@host Documents]$ pwd
+/home/user/Documents
+[user@host Documents]$ ls -l thesis*
+-rw-r--r--. 1 user user 11431 Mar  7 14:39 thesis_chapter2_reviewed.txt
+[user@host Documents]$ rm thesis_chapter2_reviewed.txt
+[user@host Documents]$ ls -l thesis*
+ls: cannot access 'thesis*': No such file or directory
+```
+
+You can use the rm command -i option to interactively prompt for confirmation before deleting. 
+```
+[user@host Documents]$ rm -ri Thesis
+rm: descend into directory 'Thesis'? y
+rm: descend into directory 'Thesis/Chapter2'? y
+rm: remove regular empty file 'Thesis/Chapter2/thesis_chapter2.txt'? y
+rm: remove directory 'Thesis/Chapter2'? y
+rm: remove directory 'Thesis/Chapter3'? y
+rm: remove directory 'Thesis'? y
+```
+
+You can also use the rmdir command to remove empty directories. Use the rm command -r option to remove non-empty directories.
+```
+[user@host Documents]$ pwd
+/home/user/Documents
+[user@host Documents]$ rmdir ProjectZ
+[user@host Documents]$ rmdir ProjectX
+rmdir: failed to remove 'ProjectX': Directory not empty
+[user@host Documents]$ rm -r ProjectX
+[user@host Documents]$
+```
