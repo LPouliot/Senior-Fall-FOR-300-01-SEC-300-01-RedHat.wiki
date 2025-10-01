@@ -27,6 +27,24 @@ servera.lab.example.com | 172.25.250.10 | Managed server "A"
 serverb.lab.example.com | 172.25.250.11 | Managed server "B"
 <!--EndFragment-->
 
+The primary function of `bastion` is to act as a router between the network that connects the student machines and the classroom network. If bastion is down, then other student machines can access only systems on the individual student network.
+
+Several systems in the classroom provide supporting services. Two servers, `content.example.com` and `materials.example.com`, are sources for software and lab materials in hands-on activities. Information about how to use these servers is provided in the instructions for those activities. These activities are provided by the workstation virtual machine. Both classroom and bastion must always be running for proper use of the lab environment.
+
+## Note
+
+When logging on to servera or serverb, you might see a message about activating cockpit. You can ignore the message.
+```
+[student@workstation ~]$ ssh student@serverb
+Warning: Permanently added 'serverb,172.25.250.11' (ECDSA) to the list of known hosts.
+Activate the web console with: systemctl enable --now cockpit.socket
+
+[student@serverb ~]$
+```
+
+
+
+
 
 
 
