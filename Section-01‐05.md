@@ -326,7 +326,7 @@ Ctrl+R | Search the history list of commands for a pattern.
 
 <!--EndFragment-->
 
-## Chapter 3. Manage Files from the Command Line
+# Chapter 3. Manage Files from the Command Line
 
 
 ## Significant Red Hat Enterprise Linux Directories
@@ -639,3 +639,8 @@ rmdir: failed to remove 'ProjectX': Directory not empty
 [user@host Documents]$ rm -r ProjectX
 [user@host Documents]$
 ```
+
+
+
+
+
