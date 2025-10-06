@@ -3,7 +3,7 @@
 
 > [Lecture](https://github.com/LPouliot/Senior-Fall-FOR-300-01-SEC-300-01-RedHat/wiki/Lecture%E2%80%9001)
 >
-> [Section 01 to 05](https://github.com/LPouliot/Senior-Fall-FOR-300-01-SEC-300-01-RedHat/wiki/Section-01%E2%80%9005)
+> [Section 01 to 04](https://github.com/LPouliot/Senior-Fall-FOR-300-01-SEC-300-01-RedHat/wiki/Section-01%E2%80%9004)
 
 
 ***
