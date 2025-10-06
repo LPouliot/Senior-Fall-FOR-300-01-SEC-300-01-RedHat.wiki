@@ -640,6 +640,65 @@ rmdir: failed to remove 'ProjectX': Directory not empty
 [user@host Documents]$
 ```
 
+## Command-line Expansions
+
+When you type a command at the Bash shell prompt, the shell processes that command line through multiple expansions before running it. You can use these shell expansions to perform complex tasks that would otherwise be difficult or impossible.
+
+Following are the main expansions that Bash shell performs:
+
+* Brace expansion, which can generate multiple strings of characters
+
+* Tilde expansion, which expand to a path to a user home directory
+
+* Variable expansion, which replaces text with the value that is stored in a shell variable
+
+* Command substitution, which replaces text with the output of a command
+
+* Pathname expansion, which helps to select one or more files by pattern matching
+
+Pathname expansion, historically called globbing, is one of the most useful features of Bash. With this feature, it is easier to manage many files. By using metacharacters that "expand" to match the file and path names that you are looking for, commands can act on a focused set of files at once.
+
+Pathname expansion expands a pattern of special characters that represent wild cards or classes of characters into a list of file names that match the pattern. Before the shell runs your command, it replaces the pattern with the list of file names that matched. If the pattern does not match anything, then the shell tries to use the pattern as a literal argument for the command that it runs. 
+
+
+Table of Metacharacters and Matches
+
+<!--StartFragment-->
+Pattern | Matches
+-- | --
+* | Any string of zero or more characters
+? | Any single character
+[abc…​] | Any one character in the enclosed class (between the square brackets)
+[!abc…​] | Any one character not in the enclosed class
+[^abc…​] | Any one character not in the enclosed class
+[[:alpha:]] | Any alphabetic character
+[[:lower:]] | Any lowercase character
+[[:upper:]] | Any uppercase character
+[[:alnum:]] | Any alphabetic character or digit
+[[:punct:]] | Any printable character that is not a space or alphanumeric
+[[:digit:]] | Any single digit from 0 to 9
+[[:space:]] | Any single white space character, which might include tabs, newlines, carriage returns, form feeds, or spaces
+
+<!--EndFragment-->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
