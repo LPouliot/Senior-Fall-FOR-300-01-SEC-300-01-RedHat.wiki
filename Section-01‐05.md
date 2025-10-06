@@ -727,6 +727,76 @@ filea1.txt filea2.txt fileb.txt filec.txt
 ```
 
 
+A practical use of brace expansion is to create multiple files or directories.
+```
+[user@host glob]$ mkdir ../RHEL{7,8,9}
+[user@host glob]$ ls ../RHEL*
+RHEL7 RHEL8 RHEL9
+```
+
+The tilde character (~), matches the current user's home directory. If it starts with a string of characters other than a slash (/), then the shell interprets the string up to that slash as a username, if one matches, and replaces the string with the absolute path to that user's home directory. If no username matches, then the shell uses an actual tilde followed by the string of characters.
+```
+[user@host glob]$ echo ~root
+/root
+[user@host glob]$ echo ~user
+/home/user
+[user@host glob]$ echo ~/glob
+/home/user/glob
+[user@host glob]$ echo ~nonexistinguser
+~nonexistinguser
+```
+
+A variable acts like a named container that stores a value in memory. Variables simplify accessing and modifying the stored data either from the command line or within a shell script.
+
+You can assign data as a value to a variable with the following syntax:
+```
+[user@host ~]$ VARIABLENAME=value
+```
+
+To prevent mistakes due to other shell expansions, you can put the name of the variable in curly braces, for example ${VARIABLENAME}.
+```
+[user@host ~]$ USERNAME=operator
+[user@host ~]$ echo ${USERNAME}
+operator
+```
+
+
+Command substitution enables the output of a command to replace the command itself on the command line. Command substitution occurs when you enclose a command in parentheses and precede it by a dollar sign ($). The $(command) form can nest multiple command expansions inside each other.
+```
+[user@host glob]$ echo Today is $(date +%A).
+Today is Wednesday.
+[user@host glob]$ echo The time is $(date +%M) minutes past $(date +%l%p).
+The time is 26 minutes past 11AM.
+```
+
+
+The backslash (\) is an escape character in the Bash shell. It protects the following character from expansion.
+```
+[user@host glob]$ echo The value of $HOME is your home directory.
+The value of /home/user is your home directory.
+[user@host glob]$ echo The value of \$HOME is your home directory.
+The value of $HOME is your home directory.
+```
+
+
+To protect longer character strings, you can use single quotation marks (') or double quotation marks (") to enclose strings. They have slightly different effects. Single quotation marks stop all shell expansion. Double quotation marks stop most shell expansion.
+
+Double quotation marks suppress special characters other than the dollar sign ($), backslash (\), backtick (`), and exclamation point (!) from operating inside the quoted text. Double quotation marks block pathname expansion, but still allow command substitution and variable expansion to occur.
+```
+[user@host glob]$ myhost=$(hostname -s); echo $myhost
+host
+[user@host glob]$ echo "***** hostname is ${myhost} *****"
+***** hostname is host *****
+```
+
+Use single quotation marks to interpret all text between the quotes literally.
+
+```
+[user@host glob]$ echo "Will variable $myhost evaluate to $(hostname -s)?"
+Will variable host evaluate to host?
+[user@host glob]$ echo 'Will variable $myhost evaluate to $(hostname -s)?'
+Will variable $myhost evaluate to $(hostname -s)?
+```
 
 
 
