@@ -660,6 +660,7 @@ Pathname expansion, historically called globbing, is one of the most useful feat
 
 Pathname expansion expands a pattern of special characters that represent wild cards or classes of characters into a list of file names that match the pattern. Before the shell runs your command, it replaces the pattern with the list of file names that matched. If the pattern does not match anything, then the shell tries to use the pattern as a literal argument for the command that it runs. 
 
+The following table lists common metacharacters and pattern classes that are used for pattern matching.
 
 Table of Metacharacters and Matches
 
@@ -683,8 +684,47 @@ Pattern | Matches
 
 
 
+to create some sample files:
+```
+[user@host ~]$ mkdir glob; cd glob
+[user@host glob]$ touch alfa bravo charlie delta echo able baker cast dog easy
+[user@host glob]$ ls
+able  alfa  baker  bravo  cast  charlie  delta  dog  easy  echo
+[user@host glob]$
+```
+
+the first two commands use simple pattern matches with the asterisk (*) to match all the file names that start with "a" and all the file names that contain an "a", respectively. The third command uses the asterisk and square brackets to match all the file names that start with "a" or "c".
+```
+[user@host glob]$ ls a*
+able  alfa
+[user@host glob]$ ls *a*
+able  alfa  baker  bravo  cast  charlie  delta  easy
+[user@host glob]$ ls [ac]*
+able  alfa  cast  charlie
+```
+
+uses question mark (?) characters to match some of those file names. The two commands match only file names with four and five characters in length, respectively.
+```
+[user@host glob]$ ls ????
+able  cast  easy  echo
+[user@host glob]$ ls ?????
+baker  bravo  delta
+```
 
 
+Brace expansion is used to generate discretionary strings of characters. Braces contain a comma-separated list of strings, or a sequence expression. The result includes the text that precedes or follows the brace definition. Brace expansions might be nested, one inside another. You can also use double-dot syntax (..), which expands to a sequence. For example, the {m..p} double-dot syntax inside braces expands to m n o p.
+```
+[user@host glob]$ echo {Sunday,Monday,Tuesday,Wednesday}.log
+Sunday.log Monday.log Tuesday.log Wednesday.log
+[user@host glob]$ echo file{1..3}.txt
+file1.txt file2.txt file3.txt
+[user@host glob]$ echo file{a..c}.txt
+filea.txt fileb.txt filec.txt
+[user@host glob]$ echo file{a,b}{1,2}.txt
+filea1.txt filea2.txt fileb1.txt fileb2.txt
+[user@host glob]$ echo file{a{1,2},b,c}.txt
+filea1.txt filea2.txt fileb.txt filec.txt
+```
 
 
 
