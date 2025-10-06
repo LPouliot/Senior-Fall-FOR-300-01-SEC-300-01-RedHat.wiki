@@ -891,7 +891,13 @@ Ctrl-D
 Ctrl-C
 ```
 
+## Summary
 
+Use the man command to view man pages and to display information about components of a Linux system, such as files, commands, and functions.
+
+By convention, to refer to a man page, the name of a page is followed by its section number in parentheses.
+
+You can use regular expressions to search content in man pages.
 
 
 
