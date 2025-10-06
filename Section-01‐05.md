@@ -798,7 +798,98 @@ Will variable host evaluate to host?
 Will variable $myhost evaluate to $(hostname -s)?
 ```
 
+# Chapter 4.  Get Help in Red Hat Enterprise Linux
 
+One source of documentation that is generally available on the local system is system manual pages or man pages. Software packages ship these pages to provide documentation, and you can access them from the command line by using the man command. The pages are stored in subdirectories of the /usr/share/man directory.
+
+Common Sections of the Linux Manual
+
+<!--StartFragment-->
+Section | Content type | Description
+-- | -- | --
+1 | User commands | Both executable and shell programs
+2 | System calls | Kernel routines that are invoked from user space
+3 | Library functions | Provided by program libraries
+4 | Special files | Such as device files
+5 | File formats | For many configuration files and structures
+6 | Games and screensavers | Historical section for amusing programs
+7 | Conventions, standards, and miscellaneous | Protocols and file systems
+8 | System administration and privileged commands | Maintenance tasks
+9 | Linux kernel API | Internal kernel calls
+
+<!--EndFragment-->
+
+Navigate man Pages
+
+<!--StartFragment-->
+Command | Result
+-- | --
+Spacebar | Scroll forward (down) one screen.
+PageDown | Scroll forward one screen.
+PageUp | Scroll backward (up) one screen.
+DownArrow | Scroll forward one line.
+UpArrow | Scroll backward one line.
+D | Scroll forward one half-screen.
+U | Scroll backward one half-screen.
+/string | Search forward for string in the man page.
+N | Repeat previous search forward in the man page.
+Shift+N | Repeat previous search backward in the man page.
+G | Go to the start of the man page.
+Shift+G | Go to the end of the man page.
+Q | Exit man and return to the command shell prompt.
+
+<!--EndFragment-->
+
+Headings
+
+<!--StartFragment-->
+Heading | Description
+-- | --
+NAME | Subject name, usually a command or file name, a brief description
+SYNOPSIS | Summary of the command syntax
+DESCRIPTION | Description to provide a basic understanding of the topic
+OPTIONS | Explanation of the command execution options
+EXAMPLES | Examples of how to use the command, function, or file
+FILES | A list of files and directories that are related to the man page
+SEE ALSO | Related information, normally other man page topics
+BUGS | Known bugs in the software
+AUTHOR | Information about who contributed to the development of the topic
+
+<!--EndFragment-->
+
+Use the man command -k option (equivalent to the apropos command) to search for a keyword in man page titles and descriptions. As a result, the keyword search displays a list of keyword-matching man page topics with section numbers. For example, the following command searches for man pages with the word passwd:
+
+```
+[user@host ~]$ man -k passwd
+chgpasswd (8)        - update group passwords in batch mode
+chpasswd (8)         - update passwords in batch mode
+fgetpwent_r (3)      - get passwd file entry reentrantly
+getpwent_r (3)       - get passwd file entry reentrantly
+...
+passwd (1)           - update user's authentication tokens
+passwd (1ossl)       - OpenSSL application commands
+passwd (5)           - password file
+passwd2des (3)       - RFS password encryption
+...
+```
+
+The man command -K (uppercase) option searches for the keyword in the full-text page, not only in the titles and descriptions. A full-text search uses greater system resources and takes more time.
+
+With the full-text page search, the man command displays the first page with a match. Press Q to exit this first page, and the man command displays the next page.
+
+```
+[user@host ~]# man -K passwd
+--Man-- next: cut(1p) [ view (return) | skip (Ctrl-D) | quit (Ctrl-C) ]
+Ctrl-D
+--Man-- next: logname(1p) [ view (return) | skip (Ctrl-D) | quit (Ctrl-C) ]
+Ctrl-D
+--Man-- next: sort(1p) [ view (return) | skip (Ctrl-D) | quit (Ctrl-C) ]
+Ctrl-D
+--Man-- next: xargs(1) [ view (return) | skip (Ctrl-D) | quit (Ctrl-C) ]
+Ctrl-D
+--Man-- next: chage(1) [ view (return) | skip (Ctrl-D) | quit (Ctrl-C) ]
+Ctrl-C
+```
 
 
 
