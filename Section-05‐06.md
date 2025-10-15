@@ -1,6 +1,6 @@
-# Chapter 5.  Create, View, and Edit Text Files
+# `Chapter 5.  Create, View, and Edit Text Files`
 
-## Standard Input, Standard Output, and Standard Error
+# Standard Input, Standard Output, and Standard Error
 
 A running program, or process, reads input and writes output. When you run a command from the shell prompt, it normally reads its input from the keyboard and sends its output to the terminal window.
 
@@ -110,8 +110,84 @@ You can redirect standard error through a pipeline, but you cannot use the mergi
 [user@host ~]$ find / -name passwd 2>&1 | less
 ```
 
+# Edit Text Files from the Shell Prompt
 
 
+## Edit Files with Vim
+
+The fundamental design principle of Linux is that it supports storage of the information and configuration settings in text-based files. These files follow various structures such as lists of settings, INI-like formats, structured XML or YAML, and others. The advantage of storing files in a text-based structure is that they are edited with any text editor.
+
+Vim is an improved version of the vi editor, which is distributed with Linux and UNIX systems. Vim is a highly configurable and efficient editor that provides split-screen editing, color formatting, and highlighting for editing text.
+
+With the vim-minimal package, you might install the vi editor with core features. This lightweight installation includes only the core features and the basic vi command. You can open a file for editing by using the vi command:
+```
+[user@host ~]$ vi filename
+```
+
+Alternatively, you can use the vim-enhanced package to install the Vim editor. This package provides a more comprehensive set of features, an online help system, and a tutorial program. Use the vim command to start Vim in this enhanced mode:
+```
+[user@host ~]$ vim filename
+```
+
+If vim-enhanced is installed, then a shell alias is set so that if regular users run the vi command, then they automatically get the vim command instead. This alias does not apply to the root user and to other users with UIDs below 200 (which system services use).
+
+If vim-enhanced is installed and a regular user wants to use the vi command, then they might have to use the \vi command to override the alias temporarily. You can use \vi --version and vim --version to compare the feature sets of the two commands.
+
+
+## Vim Operating Modes
+
+The Vim editor offers various modes of operation such as command mode, extended command mode, edit mode, and visual mode. As a Vim user, always verify the current mode, because the effect of keystrokes varies between modes.
+
+<img width="1084" height="575" alt="image" src="https://github.com/user-attachments/assets/0b30da55-0af8-40db-b5f4-0e1f24f08b9e" />
+
+
+## Red Hat recommends that you learn the following Vim keys and commands:
+
+* The u key undoes the most recent edit.
+
+* The x key deletes a single character.
+
+* The h key moves the cursor left.
+
+* The j key moves the cursor down.
+
+* The k key moves the cursor up.
+
+* The l key moves the curser right.
+
+* The a key appends text at the end of the current line.
+
+* The :w command writes (saves) the file and remains in command mode for more editing.
+
+* The :wq command writes (saves) the file and quits Vim.
+
+* The :q! command quits Vim, and discards all file changes since the last write.
+
+
+## Rearrange Existing Text
+
+In Vim, you can yank and put (copy and paste), by using the y and p command characters. Position the cursor on the first character to select, and then enter visual mode. Use the arrow keys to expand the visual selection. When ready, press y to yank the selection into memory. Position the cursor at the new location, and then press p to put the selection at the cursor.
+
+## Visual Mode in Vim
+
+Visual mode is useful to highlight and manipulate text in different lines and columns. You can enter various visual modes in Vim by using the following key combinations.
+
+* Character mode : v
+
+* Line mode : Shift+v
+
+* Block mode : Ctrl+v
+
+
+## Vim Configuration Files
+
+The /etc/vimrc and ~/.vimrc configuration files alter the behavior of the vim editor for the entire system or for a specific user respectively. Within these configuration files, you can specify behavior such as the default tab spacing, syntax highlighting, color schemes, and more. Modifying the behavior of the vim editor is particularly useful when working with languages such as YAML, which have strict syntax requirements. Consider the following ~/.vimrc file, which sets the default tab stop (denoted by the ts characters) to two spaces while editing YAML files. The file also includes the set number parameter to display line numbers while editing all files.
+
+```
+[user@host ~]$ cat ~/.vimrc
+autocmd FileType yaml setlocal ts=2
+set number
+```
 
 
 
