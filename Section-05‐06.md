@@ -39,6 +39,78 @@ As viewed in the following table, redirecting only stdout does not suppress disp
 
 ## Important
 
+The order of redirection operations is important.
+
+The following sequence redirects standard output to the output.log file and then redirects standard error messages to the same place as standard output (output.log).
+```
+ > output.log 2>&1
+```
+
+The next sequence redirects in the opposite order. This sequence redirects standard error messages to the default place for standard output (the terminal window, so no change) and then redirects only standard output to the output.log file.
+```
+ 2>&1 > output.log
+```
+
+For this reason, some people prefer to use the merging redirection operators:
+```
+&> output.log instead of > output.log 2>&1
+
+&>> output.log instead of >> output.log 2>&1 (in Bash 4 or RHEL 6 and later)
+```
+
+However, system administrators and programmers prefer to avoid the newer merging redirection operators when using alternative shells to bash (known as Bourne-compatible shells) for scripting commands. These new redirection operators are not standardized or implemented in those shells, and have other limitations.
+
+Copy the last 100 lines from the /var/log/secure file to the /tmp/last-100-log-secure file.
+```
+[user@host ~]$ tail -n 100 /var/log/secure > /tmp/last-100-log-secure
+```
+
+Concatenate all four step files into one file in the tmp directory.
+```
+[user@host ~]$ cat step1.sh step2.log step3 step4 > /tmp/all-four-steps-in-one
+```
+
+Append a line to the existing /tmp/many-lines-of-information file.
+```
+[user@host ~]$ echo "new line of information" >> /tmp/many-lines-of-information
+```
+
+
+<img width="1182" height="485" alt="image" src="https://github.com/user-attachments/assets/015d238f-fd77-4d42-997d-ea601d48102e" />
+
+
+## Construct Pipelines
+
+A pipeline is a sequence of one or more commands that are separated by the vertical bar character (|). A pipeline connects the standard output of the first command to the standard input of the next command.
+
+Use pipelines to manipulate and format the output of a process by other processes before it is output to the terminal. Imagine that data "flows" through the pipeline from one process to another, and is altered by each command in the pipeline that it flows through.
+
+<img width="922" height="189" alt="image" src="https://github.com/user-attachments/assets/8e145323-8bff-4a64-930f-c7fab6997f85" />
+
+
+Redirect the output of the ls command to the less command to display it on the terminal one screen at a time.
+```
+[user@host ~]$ ls -l /usr/bin | less
+```
+
+Redirect the output of the ls command to the wc -l command, which counts the number of received lines from ls and prints that value to the terminal.
+```
+[user@host ~]$ ls | wc -l
+```
+
+Redirect the output of the ls -t command to the head command to display the first 10 lines, with the final result redirected to the /tmp/first-ten-changed-files file.
+```
+[user@host ~]$ ls -t | head -n 10 > /tmp/first-ten-changed-files
+```
+
+
+You can redirect standard error through a pipeline, but you cannot use the merging redirection operators (&> and &>>). The following example is the correct way to redirect both standard output and standard error through a pipeline:
+
+```
+[user@host ~]$ find / -name passwd 2>&1 | less
+```
+
+
 
 
 
