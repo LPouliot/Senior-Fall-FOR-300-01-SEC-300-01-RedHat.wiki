@@ -102,14 +102,135 @@ When a regular user is created, a group is created with the same name as the use
 
 Users might also have supplementary groups. Membership in supplementary groups is stored in the /etc/group file. Users are granted access to files based on whether any of their groups have access, regardless of whether the groups are primary or supplementary. For example, if the user01 user has a user01 primary group and wheel and webadmin supplementary groups, then that user can read files that any of those three groups can read.
 
+## Gain Superuser Access
+
+Most operating systems have a superuser that has all power over the system. In Red Hat Enterprise Linux, it is the root user. This user has the power to override normal privileges on the file system, and you can use it to manage and administer the system. For tasks such as installing or removing software, and to manage system files and directories, users must escalate their privileges to the root user.
+
+The root account on Linux is similar to the local Administrator account on Microsoft Windows. In Linux, most system administrators log in to the system as an unprivileged user and use various tools to temporarily gain root privileges.
+
+## Warning
+
+Microsoft Windows users might be familiar with the practice of logging in as the local Administrator user to perform system administrator duties. Today, this practice is not recommended; users obtain privileges to perform administration by memberships in the Administrators group. Similarly in RHEL, Red Hat recommends that system administrators never log in directly as root. Instead, system administrators log in as a normal user and use mechanisms (su, sudo, or PolicyKit, for example) to temporarily gain superuser privileges.
+
+When logged in as root, the entire desktop environment unnecessarily runs with administrative privileges. A security vulnerability that might normally compromise only a normal user account can potentially compromise the entire system.
+
+## Switch User Accounts
+
+su command from the user01 account to switch to the user02 account
+```
+[user01@host ~]$ su - user02
+Password: user02_password
+[user02@host ~]$
+```
+
+su or su - command attempts to switch to root by default.
+```
+[user01@host ~]$ su -
+Password: root_password
+[root@host ~]#
+```
+
+## Run Commands with Sudo
+
+For security reasons, in some cases system administrators configure the root user not to have a valid password. Thus, users cannot log in to the system as root directly with a password. Moreover, you cannot use su to get an interactive shell. In this case, you can use the sudo command to get root access.
+
+Unlike the su command, sudo normally requires users to enter their own password for authentication, not the password of the user account that they are trying to access. That is, users who use the sudo command to run commands as root do not need to know the root password. Instead, they use their own passwords to authenticate access.
+
+## SU VS SUDO
 
 
+<!--StartFragment-->
+  | su | su - | sudo
+-- | -- | -- | --
+Become new user | Yes | Yes | Per escalated command
+Environment | Current user's | New user's | Current user's
+Password required | New user's | New user's | Current user's
+Privileges | Same as new user | Same as new user | Defined by configuration
+Activity logged | su command only | su command only | Per escalated command
+
+<!--EndFragment-->
+
+Additionally, you can configure the sudo command to allow specific users to run any command as some other user, or only some commands as that user. 
+```
+[user01@host ~]$ sudo usermod -L user02
+[sudo] password for user01: user01_password
+[user01@host ~]$ su - user02
+Password: user02_password
+su: Authentication failure
+[user01@host ~]$
+```
+
+If a user tries to run a command as another user, and the sudo configuration does not permit it, then bash blocks the command, logs the attempt, and sends by default an email to the root user.
+```
+[user02@host ~]$ sudo tail /var/log/secure
+[sudo] password for user02: user02_password
+user02 is not in the sudoers file.  This incident will be reported.
+[user02@host ~]$
+```
+
+Another benefit of sudo is to log by default all the executed commands to /var/log/secure.
+```
+[user01@host ~]$ sudo tail /var/log/secure
+...output omitted...
+Mar  9 20:45:46 host sudo[2577]:  user01 : TTY=pts/0 ; PWD=/home/user01 ; USER=root ; COMMAND=/sbin/usermod -L user02
+...output omitted...
+```
+
+## Warning
+
+Historically, UNIX systems use membership of the wheel group to grant or control superuser access. RHEL 6 and earlier versions do not grant the wheel group any special privileges by default. System administrators who previously used this group for a non-standard purpose must update a previous configuration, to prevent unexpected and unauthorized users from obtaining administrative access on RHEL 7 and later systems.
 
 
+## Get an Interactive Root Shell with Sudo
+
+To access the root account with sudo, use the sudo -i command. This command switches to the root account and runs that user's default shell (usually bash) and associated interactive login scripts. To run the shell without the interactive scripts, use the sudo -s command.
+
+```
+[ec2-user@host ~]$ sudo -i
+[sudo] password for ec2-user: ec2-user_password
+[root@host ~]#
+```
+
+## Configure sudo
+
+The /etc/sudoers file is the main configuration file for the sudo command. To avoid problems if multiple administrators try to edit the file at the same time, you can edit it only with the special visudo command. The visudo editor also validates the file, to ensure no syntax errors.
+
+* The %wheel string is the user or group that the rule applies to. The % symbol before the wheel word specifies a group.
+
+* The ALL=(ALL:ALL) command specifies that on any host with this file (the first ALL), users in the wheel group can run commands as any other user (the second ALL) and as any other group (the third ALL) on the system.
+
+* The final ALL command specifies that users in the wheel group can run any command.
+
+By default, the /etc/sudoers file also includes the contents of any files in the /etc/sudoers.d directory as part of the configuration file. With this hierarchy, you can add sudo access for a user by putting an appropriate file in that directory.
 
 
+To enable full sudo access for the user01 user, you can create the /etc/sudoers.d/user01 file with the following content:
+```
+user01        ALL=(ALL)       ALL
+```
+
+To enable full sudo access for the group01 group, you can create the /etc/sudoers.d/group01 file with the following content:
+```
+%group01        ALL=(ALL)       ALL
+```
 
 
+To enable users in the games group to run the id command as the operator user, you can create the /etc/sudoers.d/games file with the following content:
+```
+%games ALL=(operator) /bin/id
+```
+
+You can also set up sudo to allow a user to run commands as another user without entering their password, by using the NOPASSWD: ALL command:
+```
+ansible        ALL=(ALL)       NOPASSWD: ALL
+```
+
+Although obvious security risks apply to granting this level of access to a user or group, system administrators often use this approach with cloud instances, virtual machines, and provisioning systems for configuring servers. You must protect the account with this access and require SSH public-key authentication for a user on a remote system to access it at all.
+
+For example, the official Amazon Machine Image (AMI) for Red Hat Enterprise Linux in the Amazon Web Services Marketplace ships with the root and the ec2-user passwords locked. The ec2-user account is set up to allow remote interactive access through SSH public-key authentication. The ec2-user user can also run any command as root without a password, because the last line of the AMI's /etc/sudoers file is set up as follows:
+```
+ec2-user        ALL=(ALL)       NOPASSWD: ALL
+```
 
 
 
