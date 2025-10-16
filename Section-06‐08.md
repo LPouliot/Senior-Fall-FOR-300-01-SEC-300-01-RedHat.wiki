@@ -482,7 +482,6 @@ The following diagram shows the relevant password aging parameters, which can be
 Change command to change the password policy of the sysadmin05 user. The command defines a minimum age (-m) of zero days, a maximum age (-M) of 90 days, a warning period (-W) of 7 days, and an inactivity period (-I) of 14 days.
 ```
 [root@host ~]# chage -m 0 -M 90 -W 7 -I 14 sysadmin05
-```
 [root@host ~]# date +%F (1)
 2022-03-10
 [root@host ~]# date -d "+30 days" +%F (2)
