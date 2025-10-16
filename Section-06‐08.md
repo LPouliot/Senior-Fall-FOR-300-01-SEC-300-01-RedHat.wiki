@@ -570,25 +570,101 @@ The nologin shell prevents interactive use of the system, but does not prevent a
 
 ## Linux File-system Permissions
 
+Files have three user categories that permissions apply to. The file is owned by a user, normally the file creator. The file is also owned by a single group, which is usually the primary group of the user who created the file, but you can change it.
+
+You can set different permissions for the owning user (user permissions), the owning group (group permissions), and for all other users on the system that are not the user or a member of the owning group (other permissions).
+
+The most specific permissions take precedence. User permissions override group permissions, which override other permissions.
+
+Effects of Permissions on Files and Directories
+
+<!--StartFragment-->
+Permission | Effect on files | Effect on directories
+-- | -- | --
+r (read) | File contents can be read. | Contents of the directory (the file names) can be listed.
+w (write) | File contents can be changed. | Any file in the directory can be created or deleted.
+x (execute) | Files can be executed as commands. | The directory can become the current working directory. You can run the cd command to it, but it also requires read permission to list files there.
+
+<!--EndFragment-->
 
 
+## View File and Directory Permissions and Ownership
 
 
+The ls command -l option shows detailed information about permissions and ownership:
+```
+[user@host ~]$ ls -l test
+-rw-rw-r--. 1 student student 0 Mar  8 17:36 test
+```
+
+Use the ls command -d option to show detailed information about a directory itself, and not its contents.
+```
+[user@host ~]$ ls -ld /home
+drwxr-xr-x. 5 root root 4096 Feb 31 22:00 /home
+```
+
+The first character of the long listing is the file type, and is interpreted as follows:
+
+> - is a regular file.
+>
+> d is a directory.
+>
+> l is a symbolic link.
+>
+> c is a character device file.
+>
+> b is a block device file.
+>
+> p is a named pipe file.
+>
+> s is a local socket file.
+
+The next nine characters represent the file permissions. These characters are interpreted as three sets of three characters: The first set are permissions that apply to the file owner. The second set are for the file's group owner. The last set applies to all other (world) users. If a set is an rwx string, then that set has all three permissions: read, write, and execute. If a letter is replaced by a - dash character, then that set does not have that permission.
+
+After the second column (the link count), the first name specifies the file owner, and the second name is the file's group owner.
+
+## Examples of Permission Effects
 
 
+<!--StartFragment-->
+User | Group Memberships
+-- | --
+operator1 | operator1, consultant1
+database1 | database1, consultant1
+database2 | database2, operator2
+contractor1 | contractor1, operator2
 
+<!--EndFragment-->
 
+Those users work with files in the dir directory. A long listing of the files in that directory is as follows:
+```
+[database1@host dir]$ ls -la
+total 24
+drwxrwxr-x.  2 database1 consultant1   4096 Mar  4 10:23 .
+drwxr-xr-x. 10 root      root          4096 Mar  1 17:34 ..
+-rw-rw-r--.  1 operator1 operator1     1024 Mar  4 11:02 app1.log
+-rw-r--rw-.  1 operator1 consultant1   3144 Mar  4 11:02 app2.log
+-rw-rw-r--.  1 database1 consultant1  10234 Mar  4 10:14 db1.conf
+-rw-r-----.  1 database1 consultant1   2048 Mar  4 10:18 db2.conf
+```
 
+The ls command -a option shows the permissions of hidden files, including the special files to represent the directory and its parent.
 
+For the db1.conf file, the user that owns the file (database1) has read and write permissions but not execute permission. The group that owns the file (consultant1) has read and write permissions but not execute permission. All other users have read permission but not write or execute permissions.
 
+<!--StartFragment-->
+Effect | Why is this effect true?
+-- | --
+The operator1 user can change the contents of the db1.conf file. | The operator1 user is a member of the consultant1 group, and that group has both read and write permissions on the db1.conf file.
+The database1 user can view and modify the contents of the db2.conf file. | The database1 user owns the db2.conf file and has both read and write access.
+The operator1 user can view but not modify the contents of the db2.conf file. | The operator1 user is a member of the consultant1 group, and that group has only read access to the db2.conf file.
+The database2 and contractor1 users do not have any access to the contents of the db2.conf file. | The other permissions apply to the database2 and contractor1 users, and those permissions do not include the read or write permission.
+The operator1 user is the only user who can change the contents of the app1.log file. | The operator1 user and members of the operator1 group have write permission on the file, whereas other users do not. However, the only member of the operator1 group is the operator1 user.
+The database2 user can change the contents of the app2.log file. | The database2 user is not the owner of the app2.log file and is not in the consultant1 group, and so the other permissions apply. The other permissions grant write permission to the file.
+The database1 user can view the contents of the app2.log file, but cannot modify the contents of the app2.log file. | The database1 user is a member of the consultant1 group, and that group has only read permissions on the app2.log file. Even though the other permissions include write permission, the group permissions take precedence.
+The database1 user can delete the app1.log and app2.log files. | The database1 user has write permissions on the dir directory, which the . special directory shows, and therefore can delete any file in that directory. This operation is possible even if the database1 user does not have write permission on the files directly.
 
-
-
-
-
-
-
-
+<!--EndFragment-->
 
 
 
