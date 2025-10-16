@@ -1,4 +1,4 @@
-# `Chapter 6.  Manage Local Users and Groups`
+# `Chapter 6. Manage Local Users and Groups`
 
 ## What Is a User?
 
