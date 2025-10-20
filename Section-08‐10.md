@@ -888,6 +888,288 @@ systemctl disable UNIT | Disable a service from starting at boot time. Use the�
 
 <!--EndFragment-->
 
+# `Chapter 10.  Configure and Secure SSH`
+
+## Identifying Remote Users
+
+The w command displays a list of users that are currently logged in to the system. It also displays the remote system location and commands that the user ran.
+```
+[developer1@host ~]$ ssh developer1@hosta
+developer1@hosta's password: redhat
+[developer1@hosta ~]$ w -f
+ 16:13:38 up 36 min,  1 user,  load average: 0.00, 0.00, 0.00
+USER     TTY      FROM             LOGIN@   IDLE   JCPU   PCPU WHAT
+developer2   pts/0    172.25.250.10    16:13    7:30   0.01s  0.01s -bash
+developer1   pts/1    172.25.250.10    16:24    3.00s  0.01s  0.00s w
+[developer2@hosta ~]$
+```
+
+## SSH Host Keys
+
+### `Strict Host Key Checking`
+
+The StrictHostKeyChecking parameter is set in the user-specific ~/.ssh/config file, or in the system-wide /etc/ssh/ssh_config file, or by specifying the -o StrictHostKeyChecking= option of the ssh command.
+
+* If the StrictHostKeyChecking parameter is set to yes, then the ssh command always aborts the SSH connection if the public keys do not match.
+
+* If the StrictHostKeyChecking parameter is set to no, then the ssh command enables the connection and adds the key of the target host to the ~/.ssh/known_hosts file.
+
+If the target host SSH key changed since the last time that you connected to it, then the ssh command asks for confirmation to log in and accept the new key.
+
+If you accept the new key, then a copy of the public key is saved in the ~/.ssh/known_hosts file to automatically confirm the server's identity on subsequent connections.
+
+```
+[developer1@host ~]$ ssh hostb
+The authenticity of host 'hostb (172.25.250.12)' can't be established.
+ECDSA key fingerprint is SHA256:qaS0PToLrqlCO2XGklA0iY7CaP7aPKimerDoaUkv720.
+Are you sure you want to continue connecting (yes/no)? no
+[developer1@host ~]$
+```
+
+Verify the fingerprint of the target server's SSH host key by using the ssh-keygen command. In this example, the ssh-keygen command is run on the hostb target server.
+
+```
+[developer1@hostb ~]$ ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub
+256 SHA256:qaS0PToLrqlCO2XGklA0iY7CaP7aPKimerDoaUkv720 root@server (ECDSA)
+```
+After you verify the key on the target host, you can accept the key and connect to the target host.
+```
+[developer1@host ~]$ ssh hostb
+The authenticity of host 'hostb (172.25.250.12)' can't be established.
+ECDSA key fingerprint is SHA256:qaS0PToLrqlCO2XGklA0iY7CaP7aPKimerDoaUkv720.
+Are you sure you want to continue connecting (yes/no)? yes
+Warning: Permanently added 'hostb,172.25.250.12' (ECDSA) to the list of known hosts.
+developer1@hostb's password: redhat
+...output omitted...
+[developer1@hostb ~]$
+```
+
+### `SSH Known Hosts Key Management`
+
+Information about known remote systems and their keys are stored in either of the following places:
+
+* The system-wide /etc/ssh/ssh_known_hosts file.
+
+* The ~/.ssh/known_hosts file in each user's home directory.
+
+The /etc/ssh/ssh_known_hosts file is a system-wide file that stores the public keys for hosts that the system knows. You must create and manage this file, either manually or through some automated method such as by using Ansible or a script that uses the ssh-keyscan utility.
+
+
+If you connect to a remote system and the public key of that system is not in the /etc/ssh/ssh_known_hosts file, then the SSH client searches for the key in the ~/.ssh/known_hosts file.
+
+* Each known host key entry consists of one line that contains three fields:
+
+* The first field is the list of hostnames and IP addresses that share the public key.
+
+* The second field is the encryption algorithm that is used for the key.
+
+* The last field is the key itself.
+
+```
+[developer1@host ~]$ cat ~/.ssh/known_hosts
+server1 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOmiLKMExRnsS1g7OTxMsOmgHuUSGQBUxHhuUGcv19uT
+server1 ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC8WDOooY+rh6NPa9yhLsNQXBqcQknTL/WSd3zPvHLLd7KaC4IiEUxnwbfLBit8tRcirbQFxO20Am
+...output omitted...
+```
+
+# Configure SSH Key-based Authentication
+
+## SSH Key-based Authentication
+
+You can configure your account for passwordless access to SSH servers that enabled key-based authentication, which is based on public key encryption (PKI).
+
+## SSH Keys Generation
+
+```
+[user@host ~]$ ssh-keygen
+Generating public/private rsa key pair.
+Enter file in which to save the key (/home/user/.ssh/id_rsa): Enter
+Created directory '/home/user/.ssh'.
+Enter passphrase (empty for no passphrase): Enter
+Enter same passphrase again: Enter
+Your identification has been saved in /home/user/.ssh/id_rsa.
+Your public key has been saved in /home/user/.ssh/id_rsa.pub.
+The key fingerprint is:
+SHA256:vxutUNPio3QDCyvkYm1 user@host.lab.example.com
+The key's randomart image is:
+```
+
+A passphrase-protected private key is created with the public key. The ssh-keygen command -f option specifies the files to save the keys in. In the preceding example, the ssh-keygen command saved the key pair in the /home/user/.ssh/key-with-pass and /home/user/.ssh/key-with-pass.pub files.
+
+```
+[user@host ~]$ ssh-keygen -f .ssh/key-with-pass
+Generating public/private rsa key pair.
+Enter passphrase (empty for no passphrase): your_passphrase
+Enter same passphrase again: your_passphrase
+Your identification has been saved in .ssh/key-with-pass.
+Your public key has been saved in .ssh/key-with-pass.pub.
+The key fingerprint is:
+SHA256:w3GGB7EyHUry4aOcNPKmhNKS7dl1YsMVLvFZJ77VxAo user@host.lab.example.com
+The key's randomart image is:
+```
+
+## Warning
+
+During new ssh-keygen command use, if you specify the name of an existing pair of key files, including the default id_rsa pair, you overwrite that existing key pair, which can be restored only if you have a backup for those files. Overwriting a key pair loses the original private key that is required to access accounts that you configured with the corresponding public key on remote servers.
+
+If you cannot restore your local private key, then you lose access to remote servers until you distribute your new public key to replace the previous public key on each server. Always create backups of your keys, if they are overwritten or lost.
+
+
+## Share the Public Key
+
+```
+[user@host ~]$ ssh-copy-id -i .ssh/key-with-pass.pub user@remotehost
+/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/home/user/.ssh/id_rsa.pub"
+/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed
+/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys
+user@remotehost's password: redhat
+Number of key(s) added: 1
+
+Now try logging into the machine, with:   "ssh 'user@remotehost'"
+and check to make sure that only the key(s) you wanted were added.
+```
+
+Test the remote access, with the corresponding private key. If the configuration is correct, you access your account on the remote system without being asked for your account password. If you do not specify a private key file, then the ssh command uses the default ~/.ssh/id_rsa file if it exists.
+
+```
+[user@host ~]$ ssh -i .ssh/key-with-pass user@remotehost
+Enter passphrase for key '.ssh/key-with-pass': your_passphrase
+...output omitted...
+[user@remotehost ~]$
+```
+
+## Non-interactive Authentication with the Key Manager
+
+If you encrypt your private key with a passphrase, then you must enter the passphrase each time that you use the private key for authentication. However, you can configure the ssh-agent key manager to cache passphrases. Then, each time you use SSH, the ssh-agent key manager provides the passphrase for you. Using a key manager is convenient and can improve security by providing fewer opportunities for other people to observe your passphrase.
+
+The ssh-agent key manager can be configured to start automatically when you log in. The GNOME graphical desktop environment can automatically start and configure the ssh-agent key manager. If you log in to a text environment, then you must start the ssh-agent program manually for each session. 
+
+To start
+```
+[user@host ~]$ eval $(ssh-agent)
+Agent pid 10155
+```
+
+You can manually load your private key passphrase to the key manager by using the ssh-add command.
+
+The following example ssh-add commands add the private keys from the default ~/.ssh/id_rsa file and then from a ~/.ssh/key-with-pass file:
+
+```
+[user@host ~]$ ssh-add
+Identity added: /home/user/.ssh/id_rsa (user@host.lab.example.com)
+[user@host ~]$ ssh-add .ssh/key-with-pass
+Enter passphrase for .ssh/key-with-pass: your_passphrase
+Identity added: .ssh/key-with-pass (user@host.lab.example.com)
+```
+
+The following ssh command uses the ~/.ssh/key-with-pass private key to access your account on the remote server. The private key in this example was previously decrypted and added to the ssh-agent key manager; therefore the ssh command does not prompt you for the passphrase to decrypt the private key.
+```
+[user@host ~]$ ssh -i .ssh/key-with-pass user@remotehost
+Last login: Mon Mar 14 06:58:43 2022 from host.example.com
+[user@remotehost ~]$
+```
+
+## Basic SSH Connection Troubleshooting
+
+The next example demonstrates the information that is provided when using the lowest verbosity option
+
+```
+[user@host ~]$ ssh -v user@remotehost
+OpenSSH_8.7p1, OpenSSL 3.0.1 14 Dec 2021 [1]
+debug1: Reading configuration data /etc/ssh/ssh_config [2]
+debug1: Reading configuration data /etc/ssh/ssh_config.d/01-training.conf
+debug1: /etc/ssh/ssh_config.d/01-training.conf line 1: Applying options for *
+debug1: Reading configuration data /etc/ssh/ssh_config.d/50-redhat.conf
+...output omitted...
+debug1: Connecting to remotehost [192.168.1.10] port 22. [3]
+debug1: Connection established.
+...output omitted...
+debug1: Authenticating to remotehost:22 as 'user' [4]
+...output omitted...
+debug1: Authentications that can continue: publickey,gssapi-keyex,gssapi-with-mic,password [5]
+...output omitted...
+debug1: Next authentication method: publickey [6]
+debug1: Offering public key: /home/user/.ssh/id_rsa RSA SHA256:hDVJjD7xrUjXGZVRJQixxFV6NF/ssMjS6AuQ1+VqUc4 [7]
+debug1: Server accepts key: /home/user/.ssh/id_rsa RSA SHA256:hDVJjD7xrUjXGZVRJQixxFV6NF/ssMjS6AuQ1+VqUc4 [8]
+Authenticated to remotehost ([192.168.1.10]:22) using "publickey".
+...output omitted...
+[user@remotehost ~]$
+```
+
+<!--StartFragment-->
+  | OpenSSH and OpenSSL versions.
+-- | --
+  | OpenSSH configuration files.
+  | Connection to the remote host.
+  | Trying to authenticate the user on the remote host.
+  | Authentication methods that the remote host allows.
+  | Trying to authenticate the user by using the SSH key.
+  | Using the /home/user/.ssh/id_rsa key file to authenticate.
+  | The remote hosts accepts the SSH key.
+
+<!--EndFragment-->
+
+## SSH Client Configuration
+
+You can create the ~/.ssh/config file to preconfigure SSH connections. Within the configuration file, you can specify connection parameters such as users, keys, and ports for specific hosts. This file eliminates the need to manually specify command parameters each time that you connect to a host. Consider the following ~/.ssh/config file, which preconfigures two host connections with different users and keys:
+```
+[user@host ~]$ cat ~/.ssh/config
+host servera
+     HostName                      servera.example.com
+     User                          usera
+     IdentityFile                  ~/.ssh/id_rsa_servera
+
+host serverb
+     HostName                      serverb.example.com
+     User                          userb
+     IdentityFile                  ~/.ssh/id_rsa_serverb
+```
+
+# Customize OpenSSH Service Configuration
+
+## Configure the OpenSSH Server
+
+The sshd daemon provides the OpenSSH service. You can configure the service by editing the /﻿etc/ssh/sshd_config file.
+
+## Prohibit the Superuser from Logging In
+
+It is a good practice to prohibit direct login to the root user account from remote systems. Some risks of allowing direct login as the root user include the following cases:
+
+* The root username exists on every Linux system by default, so a potential attacker needs only to guess the password, instead of a valid username and password combination. This scenario reduces complexity for an attacker.
+
+* The root user has unrestricted privileges, so its compromise can lead to maximum damage to the system.
+
+* From an auditing perspective, it can be hard to track which authorized user logged in as the root user and made changes. If users must log in as a regular user and switch to the root account, then you can view a log event for accountability.
+
+The OpenSSH server uses the PermitRootLogin configuration setting in the /etc/ssh/sshd_config file to allow or prohibit users to log in to the system as the root user. 
+
+If the PermitRootLogin parameter is set to the yes value, then anyone can log in as the root user remotely. To prevent this situation, set the value to no. Alternatively, to prevent password-based authentication but to allow private key-based authentication for root, set the PermitRootLogin parameter to without-password.
+
+The SSH server (sshd) must be reloaded to apply any changes.
+```
+[root@host ~]# systemctl reload sshd
+```
+
+## Prohibit Password-based Authentication for SSH
+
+The OpenSSH server uses the PasswordAuthentication parameter in the /etc/ssh/sshd_config file to control whether users can use password-based authentication to log in to the system.
+
+```
+PasswordAuthentication yes
+```
+
+With the default value of yes for the PasswordAuthentication parameter in the /etc/ssh/sshd_config file, the SSH server allows users to use password-based authentication when logging in. The value of no for PasswordAuthentication prevents users from using password-based authentication.
+
+Whenever you change the /etc/ssh/sshd_config file, you must reload the sshd service to apply the changes.
+
+
+## Important
+
+If you turn off password-based authentication for ssh, then you must ensure that the user's ~/.ssh/authorized_keys file on the remote server is populated with their public key, so that they can log in.
+
+
+
+
 
 
 
