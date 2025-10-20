@@ -325,11 +325,52 @@ One method is to create static entries for each hostname in each system's /etc/h
 
 When configured, you can look up the address for a hostname (or a hostname from an address) by using the Domain Name System (DNS) network service. DNS is a distributed network of servers that provides name resolution mappings. For name resolution to work, a host must be configured to know where to contact a nameserver. The nameserver does not need to be on the same subnet, but the host must be able to reach it. A nameserver configuration is typically obtained through DHCP or by creating static address settings in the /etc/resolv.conf file. Later sections of this chapter discuss how to configure name resolution.
 
+# Validate Network Configuration
 
+Test and inspect the current network configuration with command-line utilities.
 
+## Gather Network Interface Information
 
+The ip link command lists all available network interfaces on your system. In the following example, the server has three network interfaces: lo, which is the loopback device that is connected to the server itself, and two Ethernet interfaces, ens3 and ens4.
 
+```
+[user@host ~]$ ip link show
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+2: ens3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
+    link/ether 52:54:00:00:00:0a brd ff:ff:ff:ff:ff:ff
+3: ens4: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP mode DEFAULT group default qlen 1000
+    link/ether 52:54:00:00:00:1e brd ff:ff:ff:ff:ff:ff
+```
 
+To configure a network interface correctly, you must know which interface is connected to which network. Often, you can obtain the MAC address of the interface that is connected to each network, either because it is physically printed on the card or server, or because it is a virtual machine and you know how it is configured. 
+
+The MAC address of the device is listed after link/ether for each interface. So you know that the network card with the MAC address 52:54:00:00:00:0a is the network interface ens3.
+
+## Display IP Addresses
+
+Use the ip command to view device and address information. A single network interface can have multiple IPv4 or IPv6 addresses.
+
+```
+[user@host ~]$ ip addr show ens3
+2: ens3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP qlen 1000  [1]
+    link/ether 52:54:00:00:00:0b brd ff:ff:ff:ff:ff:ff  [2]
+    inet 192.0.2.2/24 brd 192.0.2.255 scope global ens3  [3]
+       valid_lft forever preferred_lft forever
+    inet6 2001:db8:0:1:5054:ff:fe00:b/64 scope global  [4]
+       valid_lft forever preferred_lft forever
+    inet6 fe80::5054:ff:fe00:b/64 scope link  [5]
+       valid_lft forever preferred_lft forever
+```
+<!--StartFragment-->
+  | An active interface is UP.
+-- | --
+  | The link/ether string specifies the hardware (MAC) address of the device.
+  | The inet string shows an IPv4 address, its network prefix length, and scope.
+  | The inet6 string shows an IPv6 address, its network prefix length, and scope. This address is of global scope and is normally used.
+  | This inet6 string shows that the interface has an IPv6 address of link scope that can be used only for communication on the local Ethernet link.
+
+<!--EndFragment-->
 
 
 
