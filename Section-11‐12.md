@@ -362,15 +362,15 @@ Use the ip command to view device and address information. A single network inte
     inet6 fe80::5054:ff:fe00:b/64 scope link  [5]
        valid_lft forever preferred_lft forever
 ```
-<!--StartFragment-->
-  | An active interface is UP.
--- | --
-  | The link/ether string specifies the hardware (MAC) address of the device.
-  | The inet string shows an IPv4 address, its network prefix length, and scope.
-  | The inet6 string shows an IPv6 address, its network prefix length, and scope. This address is of global scope and is normally used.
-  | This inet6 string shows that the interface has an IPv6 address of link scope that can be used only for communication on the local Ethernet link.
 
-<!--EndFragment-->
+1. An active interface is UP.
+1. The link/ether string specifies the hardware (MAC) address of the device.
+1. The inet string shows an IPv4 address, its network prefix length, and scope.
+1. The inet6 string shows an IPv6 address, its network prefix length, and scope. This address is of global scope and is normally used.
+1. This inet6 string shows that the interface has an IPv6 address of link scope that can be used only for communication on the local Ethernet link.
+
+## Display Performance Statistics
+
 
 
 
