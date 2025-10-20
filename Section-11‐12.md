@@ -187,13 +187,143 @@ A server can automatically configure its IPv4 network settings by communicating 
 
 ## IPv6 Networks / Addresses
 
+IPv6 is designed to greatly expand the number of total available device addresses. IPv6 is used in both enterprise networks and for mobile communications. Most if not all Internet Service Providers (ISPs) use IPv6 extensively for assigning to internal equipment and for dynamic assignment for customer devices.
+
+IPv6 can also be used in parallel with IPv4 in a dual-stack mode. A network interface can have both IPv6 and IPv4 addresses. Red Hat Enterprise Linux operates in a dual-stack mode by default.
+
+An IPv6 address is a 128-bit number, which is normally expressed as eight colon-separated groups of four hexadecimal nibbles (half-bytes). Each nibble represents four bits of the IPv6 address, so each group represents 16 bits of the IPv6 address.
+
+```
+2001:0db8:0000:0010:0000:0000:0000:0001
+```
+
+To simplify writing IPv6 addresses, leading zeros in a colon-separated group are not needed. However, at least one hexadecimal digit must be written in each colon-separated group.
+```
+2001:db8:0:10:0:0:0:1
+```
+
+Because addresses with long strings of zeros are common, one or more consecutive groups of zeros only can be combined with exactly one block of two colon :: characters.
+```
+2001:db8:0:10::1
+```
 
 
+The 2001:db8::0010:0:0:0:1 IPv6 address, though a valid representation, is a less convenient way to write the example address. This different representation can confuse administrators who are new to IPv6. The following list shows tips for writing consistently readable addresses:
+* Suppress leading zeros in a group.
+
+* Use a two-colon :: block to shorten the address as much as possible.
+
+* If an address contains two consecutive groups of zeros, which are equal in length, then shorten the leftmost groups of zeros to :: and the rightmost groups to :0: for each group.
+
+* Although it is allowed, do not use :: to shorten a single group of zeros. Use :0: instead, and save :: for consecutive groups of zeros.
+
+* Always use lowercase letters for a through f hexadecimal characters.
 
 
+## Important
+
+When including a TCP or UDP network port after an IPv6 address, always enclose the IPv6 address in square brackets so that the port does not appear to be part of the address.
+```
+[2001:db8:0:10::1]:80
+```
+
+## IPv6 Subnets
 
 
+A normal IPv6 unicast address is divided into two parts: the network prefix and interface ID. The network prefix identifies the subnet. 
 
+Two network interfaces on the same subnet cannot have the same interface ID; the interface ID identifies a particular interface on the subnet.
+
+Unlike IPv4, IPv6 has a standard subnet mask, /64, which is used for almost all normal addresses. In this case, half of the 128 bit address is the network prefix and the other half is the interface ID. With 64 bits for host addresses, a single subnet could theoretically contain 2^64 hosts.
+
+Typically, the network provider allocates a shorter prefix to an organization, such as a /48. This prefix leaves the rest of the network part for assigning subnets (up to the maximum /64 length) from that allocated prefix. For example, when a /48 allocation prefix is assigned, 16 bits are available for up to 65536 subnets.
+
+<img width="922" height="472" alt="image" src="https://github.com/user-attachments/assets/e61b3466-892f-4986-b86f-caa68c34ba67" />
+
+<!--StartFragment-->
+IPv6 address or network | Purpose | Description
+-- | -- | --
+::1/128 | localhost | The IPv6 equivalent to the 127.0.0.1/8 address, which is set on the loopback interface.
+:: | The unspecified address | The IPv6 equivalent to 0.0.0.0. For a network service, it might indicate that it is listening on all configured IP addresses.
+::/0 | The default route (the IPv6 internet) | The IPv6 equivalent to the 0.0.0.0/0 address. The default route in the routing table matches this network; the router for this network is where all traffic is sent in the absence of a better route.
+2000::/3 | Global unicast addresses | The Internet Assigned Numbers Authority (IANA) currently allocates "normal" IPv6 addresses from this space. The addresses include all the networks that range from 2000::/16 through 3fff::/16.
+fd00::/8 | Unique local addresses (RFC 4193) | IPv6 has no direct equivalent of the RFC 1918 private address space, although this network range is close. A site can use these networks to self-allocate a private routable IP address space inside the organization. However, these networks cannot be used on the global internet. The site must randomly select a /48 from this space, but it can subnet the allocation into /64 networks normally.
+fe80::/10 | Link-local addresses | Every IPv6 interface automatically configures a link-local unicast address that works only on the local link on the fe80::/64 network. However, the entire fe80::/10 range is reserved for future use by the local link. This topic is discussed in more detail later.
+ff00::/8 | Multicast | The IPv6 equivalent to the 224.0.0.0/4 address. Multicast is used to transmit to multiple hosts at the same time, and is particularly important in IPv6 because it has no broadcast addresses.
+
+<!--EndFragment-->
+
+A link-local address in IPv6 is an unroutable address that the system uses only to talk to other systems on the same network link. To ensure that the IP address is unique, the system uses a specific method to compute the interface ID of the link-local address.
+
+Use the ip addr show command to retrieve the link-local IPv6 address, as in the following example. Add the -br option for a brief listing of addresses only.
+
+```
+[user@host ~]$ ip addr show dev eth0
+3: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    link/ether 52:54:00:01:fa:0a brd ff:ff:ff:ff:ff:ff
+    inet 10.42.0.1/16 brd 10.42.255.255 scope global noprefixroute eth0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::7418:cf98:c742:3681/64 scope link noprefixroute
+       valid_lft forever preferred_lft forever
+```
+
+Add the -br option for a brief listing of IPv4 and IPv6 addresses only.
+
+```
+[user@host ~]$ ip -br addr show dev eth0
+eth0          UP          10.42.0.1/16 fe80::7418:cf98:c742:3681/64
+```
+
+To operate correctly, IPv6 relies on the link-local address. The interface always keeps that address, even when you assign a routable IPv6 address manually or with an automated method.
+
+With multicast, one system can send traffic to a special IP address that multiple systems receive. Multicast differs from broadcast, because broadcast packets are not routable and reach only local subnet hosts. Conversely, multicast packets are routed to specific hosts that announced a request for the uniquely addressed multicast packets. Multicast packets can be routed to other subnets, if all intermediary routers support forwarding multicast requests and routing.
+
+Multicast plays a larger role in IPv6 than in IPv4, because IPv6 has no broadcast address. The ff02::1 IPv6 address is a key multicast address that is used as the all-nodes link-local address, and behaves like a broadcast address. You can ping this address to send traffic to all nodes on the link. Link-scope multicast addresses (which start with ff02::/8) must be specified with a scope identifier, as for a link-local address.
+
+```
+[user@host ~]$ ping6 ff02::1%ens3
+PING ff02::1%ens3(ff02::1) 56 data bytes
+64 bytes from fe80::211:22ff:feaa:bbcc: icmp_seq=1 ttl=64 time=0.072 ms
+64 bytes from fe80::200:aaff:fe33:2211: icmp_seq=1 ttl=64 time=102 ms (DUP!)
+64 bytes from fe80::bcd:efff:fea1:b2c3: icmp_seq=1 ttl=64 time=103 ms (DUP!)
+64 bytes from fe80::211:22ff:feaa:bbcc: icmp_seq=2 ttl=64 time=0.079 ms
+...output omitted...
+```
+
+## Important
+
+The previous table lists network address allocations that are reserved for specific purposes. These allocations might consist of many networks. IPv6 networks are allocated from the global unicast and link-local unicast address spaces that have a standard /64 network mask.
+
+
+## IPv6 Address Configuration
+
+IPv4 has two ways to configure addresses on network interfaces. The administrator can manually configure network addresses on interfaces, or addresses can be configured dynamically with DHCP. 
+
+IPv6 supports manual configuration, and two methods of dynamic configuration, one of which is DHCPv6.
+
+You can select interface IDs for static IPv6 addresses, similar to IPv4. In IPv4, two addresses on a network cannot be used: the lowest address, which is the network address; and the highest address, which is the broadcast address. In IPv6, two interface IDs are reserved, and cannot be used as normal host interface addresses:
+
+* The all-zeros identifier 0000:0000:0000:0000 ("subnet router anycast") that all routers on the link use. For example, on the 2001:db8::/64 network, the anycast address is 2001:db8::.
+
+* The identifiers fdff:ffff:ffff:ff80 through fdff:ffff:ffff:ffff.
+
+DHCPv6 lease negotiations work differently from IPv4 DHCP, because DHCPv6 has no broadcast address. A host sends a DHCPv6 request from a link-local address to port 547/UDP on the dedicated ff02::1:2 all-dhcp-servers link-local multicast group. A listening DHCPv6 server can choose to reply with appropriate information to port 546/UDP on the client's provided link-local address.
+
+The dhcp package in Red Hat Enterprise Linux 9 provides support for a DHCPv6 server.
+
+
+In addition to DHCPv6, IPv6 also supports another dynamic configuration method, which is called Stateless Address Autoconfiguration (SLAAC). To use SLAAC, a host configures its interface with a link-local fe80::/64 address, and sends a "router solicitation" to the ff02::2 all-routers link-local multicast group. An IPv6 router on the local link responds to the host's link-local address with the subnet's previously configured network prefix and other relevant information. The host uses the provided network prefix with an interface ID that is constructed the same as for link-local addresses. The router periodically sends multicast updates (router advertisements) to confirm or to update the provided network information.
+
+With the radvd package in Red Hat Enterprise Linux 9, a Red Hat Enterprise Linux based IPv6 router can provide SLAAC through router advertisements.
+
+
+## Hostnames and IP Addresses
+
+IP addresses are not human-friendly in daily use. Users generally prefer to work with hostnames rather than with number strings. Linux has name resolution mechanisms to map a hostname to an IP address.
+
+One method is to create static entries for each hostname in each system's /etc/hosts file. With this method, you must manually update each server's copy of the hosts file.
+
+When configured, you can look up the address for a hostname (or a hostname from an address) by using the Domain Name System (DNS) network service. DNS is a distributed network of servers that provides name resolution mappings. For name resolution to work, a host must be configured to know where to contact a nameserver. The nameserver does not need to be on the same subnet, but the host must be able to reach it. A nameserver configuration is typically obtained through DHCP or by creating static address settings in the /etc/resolv.conf file. Later sections of this chapter discuss how to configure name resolution.
 
 
 
