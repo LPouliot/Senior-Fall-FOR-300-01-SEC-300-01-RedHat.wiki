@@ -740,21 +740,153 @@ active
 To list all the failed units, run the systemctl --failed --type=service command.
 
 
-## Control System Services
+# Control System Services
+
+## Start and Stop Services
+
+Use the systemctl status command to verify the status of a service, if the service is running or stopped.
+```
+[root@host ~]# systemctl status sshd.service
+● sshd.service - OpenSSH server daemon
+     Loaded: loaded (/usr/lib/systemd/system/sshd.service; enabled; vendor preset: enabled)
+     Active: active (running) since Wed 2022-03-23 11:58:18 EDT; 2min 56s ago
+...output omitted...
+```
+
+Start services 
+```
+[root@host ~]# systemctl start sshd
+```
 
 
 
+Stop Services 
+```
+[root@host ~]# systemctl stop sshd.service
+```
+
+## Restart and Reload Services
+
+Restart a running service; the service first stops and then starts again. On the service restart, the new process gets a new ID during the startup and thus the process ID changes.
+```
+[root@host ~]# systemctl restart sshd.service
+```
+
+Some services can reload their configuration files without requiring a restart, which is called a service reload. Reloading a service does not change the process ID that is associated with various service processes. 
+```
+[root@host ~]# systemctl reload sshd.service
+```
 
 
+unsure whether the service has the function to reload the configuration file changes, use the systemctl command reload-or-restart option. The command reloads the configuration changes if the reloading function is available. Otherwise, the command restarts the service to implement the new configuration changes:
+```
+[root@host ~]# systemctl reload-or-restart sshd.service
+```
+
+## List Unit Dependencies
+
+Some services require other services to be running first, which creates dependencies on the other services. Other services start only on demand, rather than at boot time. In both cases, the systemd and systemctl commands start services as needed, whether to resolve the dependency or to start an infrequently used service. 
+
+```
+[root@host ~]# systemctl stop cups.service
+Warning: Stopping cups, but it can still be activated by:
+  cups.path
+  cups.socket
+```
+
+However, to stop all the printing services on a system, you must stop all three units. Disabling the service disables the dependencies.
+
+The systemctl list-dependencies UNIT command displays a hierarchy mapping of dependencies to start the service unit. To list reverse dependencies (units that depend on the specified unit), use the --reverse option with the command.
+
+```
+[root@host ~]# systemctl list-dependencies sshd.service
+sshd.service
+● ├─system.slice
+● ├─sshd-keygen.target
+● │ ├─sshd-keygen@ecdsa.service
+● │ ├─sshd-keygen@ed25519.service
+● │ └─sshd-keygen@rsa.service
+● └─sysinit.target
+...output omitted...
+```
+
+## Mask and Unmask Services
+
+At times, some installed services on your system might conflict with each other. For example, many ways exist to manage mail servers (the postfix and sendmail services). Masking a service prevents an administrator from accidentally starting a service that conflicts with other services. Masking creates a link in the configuration directories to the /dev/null file, which prevents the service from starting.
+
+```
+[root@host ~]# systemctl mask sendmail.service
+Created symlink /etc/systemd/system/sendmail.service → /dev/null.
+```
+
+Then, verify the state of the service 
+```
+[root@host ~]# systemctl list-unit-files --type=service
+UNIT FILE                                   STATE
+...output omitted...
+sendmail.service                            masked
+...output omitted...
+```
+
+Attempting to start a masked service unit fails with the following output:
+```
+[root@host ~]# systemctl start sendmail.service
+Failed to start sendmail.service: Unit sendmail.service is masked.
+```
+
+Use the systemctl unmask command to unmask the service unit.
+```
+[root@host ~]# systemctl unmask sendmail
+Removed /etc/systemd/system/sendmail.service.
+```
+
+## Important
+
+You, or another unit file, can manually start a disabled service, but it does not start automatically at boot. A masked service does not start manually or automatically.
 
 
+## Enable Services to Start or Stop at Boot
 
+Starting a service on a running system does not guarantee that the service automatically starts when the system reboots. Similarly, stopping a service on a running system does not prevent it from starting again when the system reboots. Creating links in the systemd configuration directories enables the service to start at boot. You can create or remove these links by using the systemctl command with the enable or disable option.
+```
+[root@root ~]# systemctl enable sshd.service
+Created symlink /etc/systemd/system/multi-user.target.wants/sshd.service → /usr/lib/systemd/system/sshd.service.
+```
 
+This command creates a symbolic link from the service unit file, usually in the /usr/lib/systemd/system directory, to the disk location where the systemd command looks for files, in the /etc/systemd/system/TARGETNAME.target.wants directory. Enabling a service does not start the service in the current session. To start the service and enable it to start automatically during boot, you can execute both the systemctl start and systemctl enable commands, or use the equivalent systemctl enable --now command.
+```
+[root@root ~]# systemctl enable --now sshd.service
+Created symlink /etc/systemd/system/multi-user.target.wants/sshd.service → /usr/lib/systemd/system/sshd.service.
+```
 
+To disable the service from starting automatically, use the systemctl disable command, which removes the symbolic link that was created when enabling a service. Disabling a service does not stop the service if it is currently running. To disable and stop a service, you can execute both the systemctl stop and systemctl disable commands, or use the equivalent systemctl disable --now command.
+```
+[root@host ~]# systemctl disable --now sshd.service
+Removed /etc/systemd/system/multi-user.target.wants/sshd.service.
+```
 
+To verify whether the service is enabled or disabled, use the systemctl is-enabled command.
+```
+[root@host ~]# systemctl is-enabled sshd.service
+enabled
+```
 
+## Summary - Putting it together 
 
+<!--StartFragment-->
+Command | Task
+-- | --
+systemctl status UNIT | View detailed information about a unit's state.
+systemctl stop UNIT | Stop a service on a running system.
+systemctl start UNIT | Start a service on a running system.
+systemctl restart UNIT | Restart a service on a running system.
+systemctl reload UNIT | Reload the configuration file of a running service.
+systemctl mask UNIT | Disable a service from being started, both manually and at boot.
+systemctl unmask UNIT | Make available a masked service.
+systemctl enable UNIT | Configure a service to start at boot time. Use the --now option to also start the service.
+systemctl disable UNIT | Disable a service from starting at boot time. Use the --now option to also stop the service.
 
+<!--EndFragment-->
 
 
 
