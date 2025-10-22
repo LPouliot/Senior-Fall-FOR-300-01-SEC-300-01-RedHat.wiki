@@ -572,6 +572,114 @@ Option | Description
 
 <!--EndFragment-->
 
+## Configure Networking from the Command Line
+
+Manage network settings and devices with the nmcli command.
+
+## Describe the NetworkManager Service
+
+The NetworkManager service monitors and manages a system's network settings. In the GNOME graphical environment, a Notification Area applet displays network configuration and status information that is received from the NetworkManager daemon. 
+
+You can interact with the NetworkManager service via the command line or with graphical tools. Service configuration files are stored in the /etc/NetworkManager/system-connections/ directory.
+
+The NetworkManager service manages network devices and connections. A device is a physical or virtual network interface that provides for network traffic. A connection has related configuration settings for a single network device. A connection can also be known as a network profile. Each connection must have a unique name or ID, which can match the device name that it configures.
+
+A single device can have multiple connection configurations and switch between them, but only one connection can be active per device. For example, a laptop wireless device might configure a fixed IP address for use at a secure work site in a connection, but might configure a second connection with an automated address and a virtual private network (VPN) to access the same company network from home.
+
+## Important
+
+Starting in Red Hat Enterprise Linux 8, ifcfg format configuration files and the /etc/sysconfig/network-scripts/ directory are deprecated. NetworkManager now uses an INI-style key file format, which is a key-value pair structure to organize properties. NetworkManager stores network profiles in the /etc/NetworkManager/system-connections/ directory. For compatibility with earlier versions, ifcfg format connections in the /etc/sysconfig/network-scripts/ directory are still recognized and loaded.
+
+## View Network Information
+
+nmcli utility to create and edit connection files from the command line. The nmcli device status command displays the status of all network devices
+
+```
+[user@host ~]$ nmcli dev status
+DEVICE  TYPE      STATE         CONNECTION
+eno1    ethernet  connected     eno1
+ens3    ethernet  connected     static-ens3
+eno2    ethernet  disconnected  --
+lo      loopback  unmanaged     --
+```
+
+The nmcli connection show command displays a list of all connections. Use the --active option to list only active connections.
+```
+[user@host ~]$ nmcli con show
+NAME         UUID                                  TYPE            DEVICE
+eno2         ff9f7d69-db83-4fed-9f32-939f8b5f81cd  802-3-ethernet  --
+static-ens3  72ca57a2-f780-40da-b146-99f71c431e2b  802-3-ethernet  ens3
+eno1         87b53c56-1f5d-4a29-a869-8a7bdaf56dfa  802-3-ethernet  eno1
+```
+
+```
+[user@host ~]$ nmcli con show --active
+NAME         UUID                                  TYPE            DEVICE
+static-ens3  72ca57a2-f780-40da-b146-99f71c431e2b  802-3-ethernet  ens3
+eno1         87b53c56-1f5d-4a29-a869-8a7bdaf56dfa  802-3-ethernet  eno1
+```
+
+## Note
+
+You can abbreviate nmcli objects and actions. For example, you can abbreviate nmcli device disconnect as nmcli dev dis, and abbreviate nmcli connection modify as nmcli con mod. The abbreviation can be as short as a single letter, provided that it uses enough characters to uniquely identify the object to manage.
+
+
+## Add a Network Connection
+
+Use the nmcli connection add command to add network connections. The data for the added network connection is stored in the /etc/NetworkManager/system-connections/ directory as a file with a .nmconnection suffix.
+
+example with eno2 network interface
+
+```
+[root@host ~]# nmcli con add con-name eno2 \
+type ethernet ifname eno2
+Connection 'eno2' (8159b66b-3c36-402f-aa4c-2ea933c7a5ce) successfully added
+```
+
+The next example creates an eno3 connection of the ethernet type for the eno3 network interface with a static IPv4 network setting. This command configures the 192.168.0.5 IP address with a network prefix of /24 and a network gateway of 192.168.0.254. The nmcli connection add command fails if the connection name that you try to add exists.
+
+```
+[root@host ~]# nmcli con add con-name eno3 type ethernet ifname eno3 \
+ipv4.method manual ipv4.addresses 192.168.0.5/24 ipv4.gateway 192.168.0.254
+```
+
+
+The next example creates an eno4 connection for the eno4 device with static IPv6 and IPv4 addresses. This command configures the 2001:db8:0:1::c000:207 IPv6 address with the /64 network prefix and the 2001:db8:0:1::1 address as the default gateway. The command also configures the 192.0.2.7 IPv4 address with the /24 network prefix and the 192.0.2.1 address as the default gateway.
+```
+[root@host ~]# nmcli con add con-name eno4 type ethernet ifname eno4 \
+ipv6.addresses 2001:db8:0:1::c000:207/64 ipv6.gateway 2001:db8:0:1::1 \
+ipv6.method manual ipv4.addresses 192.0.2.7/24 ipv4.gateway 192.0.2.1 \
+ipv4.method manual
+```
+
+## Manage Network Connections
+
+The nmcli connection up command activates a network connection on the device that it is bound to. Activating a network connection requires the connection name, not the device name
+
+```
+[user@host ~]$ nmcli con show
+NAME         UUID                                  TYPE            DEVICE
+static-ens3  72ca57a2-f780-40da-b146-99f71c431e2b  802-3-ethernet  --
+static-ens5  87b53c56-1f5d-4a29-a869-8a7bdaf56dfa  802-3-ethernet  --
+[root@host ~]# nmcli con up static-ens3
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/2)
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
