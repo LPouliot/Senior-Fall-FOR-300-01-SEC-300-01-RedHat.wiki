@@ -371,10 +371,85 @@ Use the ip command to view device and address information. A single network inte
 
 ## Display Performance Statistics
 
+The ip command can also show statistics about network performance. Counters for each network interface can identify the presence of network issues. The counters record statistics, such as for the number of received (RX) and transmitted (TX) packets, packet errors, and dropped packets.
 
+```
+[user@host ~]$ ip -s link show ens3
+2: ens3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP qlen 1000
+link/ether 52:54:00:00:00:0a brd ff:ff:ff:ff:ff:ff
+    RX: bytes  packets  errors  dropped overrun mcast
+    269850     2931     0       0       0       0
+    TX: bytes  packets  errors  dropped carrier collsns
+    300556     3250     0       0       0       0
+```
 
+## Verify Connectivity Between Hosts
 
+The ping command tests connectivity. 
 
+```
+[user@host ~]$ ping -c3 192.0.2.254
+PING 192.0.2.1 (192.0.2.254) 56(84) bytes of data.
+64 bytes from 192.0.2.254: icmp_seq=1 ttl=64 time=4.33 ms
+64 bytes from 192.0.2.254: icmp_seq=2 ttl=64 time=3.48 ms
+64 bytes from 192.0.2.254: icmp_seq=3 ttl=64 time=6.83 ms
 
+--- 192.0.2.254 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 3.485/4.885/6.837/1.424 ms
+```
 
+The ping6 command is the IPv6 version of the ping command in Red Hat Enterprise Linux. 
 
+```
+[user@host ~]$ ping6 2001:db8:0:1::1
+PING 2001:db8:0:1::1(2001:db8:0:1::1) 56 data bytes
+64 bytes from 2001:db8:0:1::1: icmp_seq=1 ttl=64 time=18.4 ms
+64 bytes from 2001:db8:0:1::1: icmp_seq=2 ttl=64 time=0.178 ms
+64 bytes from 2001:db8:0:1::1: icmp_seq=3 ttl=64 time=0.180 ms
+​^C
+--- 2001:db8:0:1::1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2001ms
+rtt min/avg/max/mdev = 0.178/6.272/18.458/8.616 ms
+[user@host ~]$
+```
+
+When you ping the link-local addresses and the link-local all-nodes multicast group (ff02::1), the network interface to use must be specified explicitly with a scope zone identifier (such as ff02::1%ens3). If this network interface is omitted, then the connect: Invalid argument error is displayed.
+
+You can use the ping6 ff02::1 command to find other IPv6 nodes on the local network.
+
+```
+
+[user@host ~]$ ping6 ff02::1%ens4
+PING ff02::1%ens4(ff02::1) 56 data bytes
+64 bytes from fe80::78cf:7fff:fed2:f97b: icmp_seq=1 ttl=64 time=22.7 ms
+64 bytes from fe80::f482:dbff:fe25:6a9f: icmp_seq=1 ttl=64 time=30.1 ms (DUP!)
+64 bytes from fe80::78cf:7fff:fed2:f97b: icmp_seq=2 ttl=64 time=0.183 ms
+64 bytes from fe80::f482:dbff:fe25:6a9f: icmp_seq=2 ttl=64 time=0.231 ms (DUP!)
+​^C
+--- ff02::1%ens4 ping statistics ---
+2 packets transmitted, 2 received, +2 duplicates, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 0.183/13.320/30.158/13.374 ms
+[user@host ~]$
+```
+
+```
+[user@host ~]$ ping6 -c 1 fe80::f482:dbff:fe25:6a9f%ens4
+PING fe80::f482:dbff:fe25:6a9f%ens4(fe80::f482:dbff:fe25:6a9f) 56 data bytes
+64 bytes from fe80::f482:dbff:fe25:6a9f: icmp_seq=1 ttl=64 time=22.9 ms
+
+--- fe80::f482:dbff:fe25:6a9f%ens4 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 22.903/22.903/22.903/0.000 ms
+```
+
+Other hosts on the same link can use IPv6 link-local addresses, like normal addresses.
+
+```
+[user@host ~]$ ssh fe80::f482:dbff:fe25:6a9f%ens4
+user@fe80::f482:dbff:fe25:6a9f%ens4's password:
+Last login: Thu Jun  5 15:20:10 2014 from host.example.com
+[user@server ~]$
+```
+
+## Troubleshoot Router Issues
