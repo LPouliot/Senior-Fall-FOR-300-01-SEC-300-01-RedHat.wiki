@@ -971,5 +971,42 @@ servera.lab.example.com has address 172.25.250.10
 10.250.25.172.in-addr.arpa domain name pointer servera.lab.example.com.
 ```
 
+## Important
 
+DHCP automatically rewrites the /etc/resolv.conf file when interfaces are started, unless you specify ignore-auto-dns = yes in the relevant interface configuration file in the /etc/NetworkManager/system-connections/ directory.
+
+Set this entry by using the nmcli command.
+
+```
+[root@host ~]# nmcli con mod "static-ens3" ipv4.ignore-auto-dns yes
+```
+
+Use the dig HOSTNAME command to test DNS server connectivity.
+
+```
+[root@host ~]# dig servera.lab.example.com
+
+; <<>> DiG 9.16.23-RH <<>> servera.lab.example.com
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 26621
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 1, ADDITIONAL: 2
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 5df1b934c1dafb17384d979466685ea98912fd5cbfd21352 (good)
+;; QUESTION SECTION:
+;servera.lab.example.com.	IN	A
+
+;; ANSWER SECTION:
+servera.lab.example.com. 86400	IN	A	172.25.250.10
+...output omitted...
+```
+
+
+Neither the host nor the dig commands view the configuration in the /etc/hosts file. To test the /etc/hosts file, use the getent hosts HOSTNAME command.
+```
+[root@host ~]# getent hosts servera.lab.example.com
+172.25.250.10  servera.lab.example.com
+```
 
