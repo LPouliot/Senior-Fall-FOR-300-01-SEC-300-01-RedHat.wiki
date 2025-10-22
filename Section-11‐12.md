@@ -827,6 +827,149 @@ connection.interface-name ens3 | [connection]interface-name=ens3 | The connectio
 
 ## Modify Network Configuration
 
-   
+You can also configure the network by directly editing the connection configuration files. Connection configuration files control the software interfaces for individual network devices. These files are usually called /etc/NetworkManager/system-connections/name.nmconnection, where name refers to the device's name or connection that the configuration file controls.
+
+Depending on the purpose of the connection profile, NetworkManager uses the following directories to store the configuration files:
+
+* The /etc/NetworkManager/system-connections/ directory stores persistent profiles that the user created and edited. NetworkManager copies them automatically to the /etc/NetworkManager/system-connections/ directory.
+
+* The /run/NetworkManager/system-connections/ directory stores temporary profiles, which are automatically removed when you reboot the system.
+
+* The /usr/lib/NetworkManager/system-connections/ directory stores predeployed immutable profiles. When you edit such a profile with the NetworkManager API, NetworkManager copies this profile to either the persistent or the temporary storage.
+
+Sample configuration file content for static IPv4 configuration:
+
+```
+[connection]
+id=Main eth0
+uuid=27afa607-ee36-43f0-b8c3-9d245cdc4bb3
+type=802-3-ethernet
+autoconnect=true
+
+[ipv4]
+method=manual
+
+[802-3-ethernet]
+mac-address=00:23:5a:47:1f:71
+```
+
+## IPv4 Configuration Options for Key File Format
+
+<!--StartFragment-->
+Static | Dynamic | Either
+-- | -- | --
+[ipv4]address1=172.25.0.10/24gateway=172.25.0.254dns=172.25.254.254 | method=auto | [connection]interface-name=ens3id=Main eth0autoconnect=trueuuid=f3e8(…​)ad3etype=ethernet
+
+<!--EndFragment-->
+
+After you modify the configuration files, run the nmcli con reload command so that NetworkManager loads the configuration changes. If the autoconnect variable is set to false in the connection profile, then activate the connection manually.
+```
+[root@host ~]# nmcli con reload
+[root@host ~]# nmcli con up "static-ens3"
+```
+
+## Configure Hostnames and Name Resolution
+
+Configure a server's static hostname and its name resolution and test the results
+
+## Update the System Hostname
+
+hostname command displays or temporarily modifies the system's fully qualified hostname.
+```
+[root@host ~]# hostname
+host.example.com
+```
+
+Specify a static hostname in the /etc/hostname file. Use the hostnamectl command to modify this file, and view the system's fully qualified hostname. If this file does not exist, then the hostname is set by a reverse DNS query when an IP address is assigned to the interface.
+```
+[root@host ~]# hostnamectl hostname host.example.com
+[root@host ~]# hostnamectl status
+   Static hostname: host.example.com
+         Icon name: computer-vm
+           Chassis: vm ðŸ–´
+        Machine ID: ace63d6701c2489ab9c0960c0f1afe1d
+           Boot ID: 0edf5ba1830c48adbd6babfa08f0b867
+    Virtualization: kvm
+  Operating System: Red Hat Enterprise Linux 9.0 (Plow)
+       CPE OS Name: cpe:/o:redhat:enterprise_linux:9::baseos
+            Kernel: Linux 5.14.0-70.13.1.el9_0.x86_64
+      Architecture: x86-64
+   Hardware Vendor: Red Hat
+    Hardware Model: OpenStack Compute
+[root@host ~]# cat /etc/hostname
+host.example.com
+```
+
+## Important
+
+In RedÂ Hat Enterprise LinuxÂ 7 and later versions, the static hostname is stored in the /etc/hostname file. RedÂ Hat Enterprise LinuxÂ 6 and earlier versions store the hostname as a variable in the /etc/sysconfig/network file.
+
+## Configure Name Resolution
+
+The stub resolver converts hostnames to IP addresses or the reverse. It determines where to look based on the configuration of the /etc/nsswitch.conf file. By default, it attempts to resolve the query by first using the /etc/hosts file.
+```
+[root@host ~]# cat /etc/hosts
+127.0.0.1       localhost localhost.localdomain localhost4 localhost4.localdomain4
+::1             localhost localhost.localdomain localhost6 localhost6.localdomain6
+172.25.254.254 classroom.example.com
+172.25.254.254 content.example.com
+```
+
+The getent hosts hostname command tests hostname resolution based on the configuration in the /etc/nsswitch.conf file. Under the default configuration, the command starts by checking the /etc/hosts file. 
+
+If an entry is not found in the /etc/hosts file, then the stub resolver uses a DNS name server to look up the hostname. The /etc/resolv.conf file controls how this DNS query is performed:
+
+* search : A list of domain names to try with a short hostname. Either search or domain should be set in the same file; if they are both set, then only the last entry takes effect. See resolv.conf(5) for details.
+
+* nameserver : The IP address of a name server to query. Up to three name server directives can be given to provide backups if one name server is down.
+
+```
+[root@host ~]# cat /etc/resolv.conf
+# Generated by NetworkManager
+domain example.com
+search example.com
+nameserver 172.25.254.254
+```
+
+NetworkManager uses DNS settings in the connection configuration files to update the /etc/resolv.conf file. Use the nmcli command to modify the connections.
+```
+[root@host ~]# nmcli con mod ID ipv4.dns IP
+[root@host ~]# nmcli con down ID
+[root@host ~]# nmcli con up ID
+[root@host ~]# cat /etc/NetworkManager/system-connections/ID
+...output omitted...
+[ipv4]
+...output omitted...
+dns=8.8.8.8;
+...output omitted...
+```
+
+The default behavior of the nmcli con mod ID ipv4.dns IP command is to replace any previous DNS settings with the new IP list that is provided. A plus (+) or minus (-) character in front of the nmcli command ipv4.dns option adds or removes an individual entry, respectively.
+```
+[root@host ~]# nmcli con mod ID +ipv4.dns IP
+
+```
+
+In the following example, add the DNS server with an IPv6 IP address of 2001:4860:4860::8888 to the list of name servers on the static-ens3 connection.
+```
+[root@host ~]# nmcli con mod static-ens3 +ipv6.dns 2001:4860:4860::8888
+```
+
+## Note
+
+Static IPv4 and IPv6 DNS settings become nameserver directives in /etc/resolv.conf. On a dual-stack system, keep listed at least one IPv4-reachable and an IPv6 name server (assuming a dual-stack system), in the event of networking issues with either stack.
+
+## Test DNS Name Resolution
+
+The host HOSTNAME command can test DNS server connectivity.
+
+```
+[root@host ~]# host servera.lab.example.com
+servera.lab.example.com has address 172.25.250.10
+
+[root@host ~]# host 172.25.250.10
+10.250.25.172.in-addr.arpa domain name pointer servera.lab.example.com.
+```
+
 
 
