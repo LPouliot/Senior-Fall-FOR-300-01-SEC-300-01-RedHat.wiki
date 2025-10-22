@@ -665,20 +665,124 @@ static-ens5  87b53c56-1f5d-4a29-a869-8a7bdaf56dfa  802-3-ethernet  --
 Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/2)
 ```
 
+nmcli device disconnect command disconnects the network device and brings down the connection.
+
+```
+[root@host ~]# nmcli dev disconnect ens3
+```
+
+## Important
+
+Use nmcli device disconnect to stop traffic on a network interface and deactivate the connection.
+
+Because most connections enable the autoconnect parameter, the nmcli connection down command is ineffective for stopping traffic. Although the connection deactivates, autoconnect immediately reactivates the connection if the device is up and available. Autoconnect is a desired behavior, because it maintains connections through temporary network outages.
+
+By disconnecting the device under the connection, the connection is forced to be down until the device is connected again.
+
+## Update Network Connection Settings
+
+NetworkManager service connections have two setting types. Static connection properties are configured by the administrator and stored in the /etc/NetworkManager/system-connections/*.nmconnection configuration files. Dynamic connection properties are requested from a DHCP server and are not stored persistently.
+
+To list the current settings for a connection, use the nmcli connection show command. Settings in lowercase are static properties that the administrator can change. Settings in uppercase are active settings in temporary use for this connection instance.
+
+```
+[root@host ~]# nmcli con show static-ens3
+connection.id:                          static-ens3
+connection.uuid:                        87b53c56-1f5d-4a29-a869-8a7bdaf56dfa
+connection.interface-name:              --
+connection.type:                        802-3-ethernet
+connection.autoconnect:                 yes
+connection.timestamp:                   1401803453
+connection.read-only:                   no
+---etc---
+```
+
+Use the nmcli connection modify command to update connection settings. These changes are saved in the /etc/NetworkManager/system-connections/name.nmconnection file. Consult the nm-settings(5) man page for the available settings.
 
 
+command to update the static-ens3 connection to set the 192.0.2.2/24 IPv4 address and the 192.0.2.254 default gateway. 
+
+Use the nmcli command connection.autoconnect parameter to automatically enable or disable the connection at system boot.
+
+```
+[root@host ~]# nmcli con mod static-ens3 ipv4.addresses 192.0.2.2/24 \
+ipv4.gateway 192.0.2.254 connection.autoconnect yes
+```
 
 
+update the static-ens3 connection to set the 2001:db8:0:1::a00:1/64 IPv6 address and the 2001:db8:0:1::1 default gateway
 
+```
+[root@host ~]# nmcli con mod static-ens3 ipv6.addresses 2001:db8:0:1::a00:1/64 \
+ipv6.gateway 2001:db8:0:1::1
+```
 
+## Important
 
+To change a DHCP connection configuration to be static, update the ipv4.method setting from auto or dhcp to manual. For an IPv6 connection, update the ipv6.method setting. If the method is not set correctly, then the connection might hang or be incomplete when activated, or it might obtain an address from DHCP or SLAAC in addition to the configured static address.
 
+## Update Network Connection Settings
 
+Some settings can have multiple values. A specific value can be added to the list or deleted from the connection settings by adding a plus (+) or minus (-) symbol to the start of the setting name. If a plus or minus is not included, then the specified value replaces the setting's current list. The following example adds the 2.2.2.2 DNS server to the static-ens3 connection.
 
+```
+[root@host ~]# nmcli con mod static-ens3 +ipv4.dns 2.2.2.2
+```
 
+You can also modify network profiles by editing the connection's configuration file in /etc/NetworkManager/system-connections/. Whereas nmcli commands communicate directly with NetworkManager to implement modifications immediately, connection file edits are not implemented until NetworkManager is asked to reload the configuration file. 
 
+With manual editing, you can create complex configurations in steps, and then load the final configuration when ready. The following example loads all connection profiles.
 
+```
+[root@host ~]# nmcli con reload
+```
 
+next example loads only the eno2 connection profile at /etc/NetworkManager/system-connections/eno2.nmconnection.
+
+```
+[root@host ~]# nmcli con reload eno2
+```
+
+## Delete a Network Connection
+
+nmcli connection delete command deletes a connection from the system. This command disconnects the device and removes the connection configuration file.
+
+```
+[root@host ~]# nmcli con del static-ens3
+```
+
+## Permissions to Modify NetworkManager Settings
+
+The root user can use the nmcli command to change the network configuration.
+
+Non-privileged users that are logged in on the physical or virtual console can also make most network configuration changes. If a person is on the system's console, then the system is likely being used as a workstation or laptop where the user needs to configure, activate, and deactivate connections. Non-privileged users that log in with ssh must switch to the root user to change network settings.
+
+Use the nmcli general permissions command to view your current permissions. The following example lists the root user's NetworkManager permissions.
+
+```
+[root@host ~]# nmcli gen permissions
+PERMISSION                                                        VALUE
+--etc--
+```
+
+## Useful NetworkManager Commands
+
+<!--StartFragment-->
+Command | Purpose
+-- | --
+nmcli dev status | Show the NetworkManager status of all network interfaces.
+nmcli con show | List all connections.
+nmcli con show name | List the current settings for the connection name.
+nmcli con add con-name name | Add and name a new connection profile.
+nmcli con mod name | Modify the connection name.
+nmcli con reload | Reload the configuration files, after manual file editing.
+nmcli con up name | Activate the connection name.
+nmcli dev dis dev | Disconnect the interface, which also deactivates the current connection.
+nmcli con del name | Delete the specified connection and its configuration file.
+
+<!--EndFragment-->
+
+## Edit Network Configuration Files
 
 
 
