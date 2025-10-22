@@ -498,6 +498,8 @@ To trace the network traffic path to reach a remote host through multiple router
 
 The traceroute command has options to trace the path with UDP (default), ICMP (-I), or TCP (-T) packets. Typically, the traceroute command is not installed by default.
 
+Each line in the output of the tracepath command represents a router or hop that the packet passes through between the source and the final destination. The command outputs information for each hop as it becomes available, including the round trip timing (RTT) and any changes in the maximum transmission unit (MTU) size. The asymm indication means that the traffic that reached the router returned from that router by different (asymmetric) routes. These routers here are for outbound traffic, not for return traffic.
+
 ```
 [user@host ~]$ tracepath access.redhat.com
 ...output omitted...
@@ -511,10 +513,64 @@ The traceroute command has options to trace the path with UDP (default), ICMP (-
 ...output omitted...
 ```
 
+The tracepath6 and traceroute -6 commands are the equivalent IPv6 commands to the tracepath and traceroute commands.
+
+```
+[user@host ~]$ tracepath6 2001:db8:0:2::451
+ 1?: [LOCALHOST]                        0.091ms pmtu 1500
+ 1:  2001:db8:0:1::ba                   0.214ms
+ 2:  2001:db8:0:1::1                    0.512ms
+ 3:  2001:db8:0:2::451                  0.559ms reached
+     Resume: pmtu 1500 hops 3 back 3
+```
 
 
+## Troubleshoot Port and Service Issues
+
+TCP services use sockets as endpoints for communication, and are composed of an IP address, protocol, and port number. Services typically listen on standard ports, whereas clients use a random available port. Well-known names for standard ports are listed in the /etc/services file.
+
+The ss command is used to display socket statistics. The ss command replaces the earlier netstat tool, from the net-tools package, which might be more familiar to some system administrators but is not always installed.
+
+```
+[user@host ~]$ ss -ta
+State      Recv-Q Send-Q      Local Address:Port          Peer Address:Port
+LISTEN     0      128                     *:sunrpc                   *:*
+LISTEN     0      128                     *:ssh                      *:*  [1]
+LISTEN     0      100             127.0.0.1:smtp                      :   [2]
+LISTEN     0      128                     *:36889                    *:*
+ESTAB      0      0           172.25.250.10:ssh         172.25.254.254:59392 [3]
+LISTEN     0      128                    [::]:sunrpc                  [::]:*
+LISTEN     0      128                    [::]:ssh                     [::]:* [4]
+LISTEN     0      100                   [::1]:smtp                    [::]:* [5]
+LISTEN     0      128                    [::]:34946                   [::]:*
+```
+
+1. *:ssh : The port that is used for SSH is listening on all IPv4 addresses. The asterisk (*) character represents all when referencing IPv4 addresses or ports.
+
+1. 127.0.0.1:smtp : The port that is used for SMTP is listening on the 127.0.0.1 IPv4 loopback interface.
+
+1. 172.25.250.10:ssh : The established SSH connection is on the 172.25.250.10 interface and originates from a system with an address of 172.25.254.254.
+
+1. ::ssh : The port that is used for SSH is listening on all IPv6 addresses. The double colon (::) syntax represents all IPv6 interfaces.
+
+1. ::1:smtp : The port that is used for SMTP is listening on the ::1 IPv6 loopback interface.
 
 
+## Options for ss and netstat
+
+
+<!--StartFragment-->
+Option | Description
+-- | --
+-n | Show numbers instead of names for interfaces and ports.
+-t | Show TCP sockets.
+-u | Show UDP sockets.
+-l | Show only listening sockets.
+-a | Show all (listening and established) sockets.
+-p | Show the process that uses the sockets.
+-A inet | Display active connections (but not listening sockets) for the inet address family. That is, ignore local UNIX domain sockets. For the ss command, both IPv4 and IPv6 connections are displayed. For the netstat command, only IPv4 connections are displayed. (The netstat -A inet6 command displays IPv6 connections, and the netstat -46 command displays IPv4 and IPv6 at the same time.)
+
+<!--EndFragment-->
 
 
 
