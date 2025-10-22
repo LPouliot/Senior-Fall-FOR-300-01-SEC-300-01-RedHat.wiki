@@ -453,3 +453,73 @@ Last login: Thu Jun  5 15:20:10 2014 from host.example.com
 ```
 
 ## Troubleshoot Router Issues
+
+## Describe the Routing Table
+
+Use the ip command route option to show routing information.
+
+All packets that are destined for the 10.0.0.0/8 network are sent directly to the destination through the ens4 device. All packets that are destined for the 192.0.2.0/24 network are sent directly to the destination through the ens3 device. All other packets are sent to the default router at 192.0.2.254, and also through device ens3.
+
+```
+[user@host ~]$ ip route
+default via 192.0.2.254 dev ens3 proto static metric 1024
+192.0.2.0/24 dev ens3 proto kernel scope link src 192.0.2.2
+10.0.0.0/8 dev ens4 proto kernel scope link src 10.0.0.11
+```
+
+Use the ip command -6 option to show the IPv6 routing table.
+
+```
+[user@host ~]$ ip -6 route
+unreachable ::/96 dev lo  metric 1024  error -101
+unreachable ::ffff:0.0.0.0/96 dev lo  metric 1024  error -101
+2001:db8:0:1::/64 dev ens3  proto kernel  metric 256
+unreachable 2002:a00::/24 dev lo  metric 1024  error -101
+unreachable 2002:7f00::/24 dev lo  metric 1024  error -101
+unreachable 2002:a9fe::/32 dev lo  metric 1024  error -101
+unreachable 2002:ac10::/28 dev lo  metric 1024  error -101
+unreachable 2002:c0a8::/32 dev lo  metric 1024  error -101
+unreachable 2002:e000::/19 dev lo  metric 1024  error -101
+unreachable 3ffe:ffff::/32 dev lo  metric 1024  error -101
+fe80::/64 dev ens3  proto kernel  metric 256
+default via 2001:db8:0:1::ffff dev ens3  proto static  metric 1024
+```
+
+1. The 2001:db8:0:1::/64 network uses the ens3 interface (which presumably has an address on that network).
+
+1. The fe80::/64 network uses the ens3 interface, for the link-local address. On a system with multiple interfaces, a route to the fe80::/64 network exists in each interface for each link-local address.
+
+1. The default route to all networks on the IPv6 Internet (the ::/0 network) uses the router at the 2001:db8:0:1::ffff network and it is reachable with the ens3 device.
+
+
+## Trace Traffic Routes
+
+To trace the network traffic path to reach a remote host through multiple routers, use either the traceroute or the tracepath command. These commands can identify issues with one of your routers or an intermediate router. Both commands use UDP packets to trace a path by default; however, many networks block UDP and ICMP traffic. 
+
+The traceroute command has options to trace the path with UDP (default), ICMP (-I), or TCP (-T) packets. Typically, the traceroute command is not installed by default.
+
+```
+[user@host ~]$ tracepath access.redhat.com
+...output omitted...
+ 4:  71-32-28-145.rcmt.qwest.net                          48.853ms asymm  5
+ 5:  dcp-brdr-04.inet.qwest.net                          100.732ms asymm  7
+ 6:  206.111.0.153.ptr.us.xo.net                          96.245ms asymm  7
+ 7:  207.88.14.162.ptr.us.xo.net                          85.270ms asymm  8
+ 8:  ae1d0.cir1.atlanta6-ga.us.xo.net                     64.160ms asymm  7
+ 9:  216.156.108.98.ptr.us.xo.net                        108.652ms
+10:  bu-ether13.atlngamq46w-bcr00.tbone.rr.com           107.286ms asymm 12
+...output omitted...
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
