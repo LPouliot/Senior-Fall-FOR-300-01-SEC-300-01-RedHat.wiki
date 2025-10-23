@@ -1010,3 +1010,92 @@ Neither the host nor the dig commands view the configuration in the /etc/hosts f
 172.25.250.10  servera.lab.example.com
 ```
 
+
+# Chapter 12.  Install and Update Software Packages
+
+Register a system by using your Red Hat account and assign it entitlements for software updates and support services provided by Red Hat.
+
+
+## Setting System Purpose Attributes
+
+System purpose is an optional tagging mechanism that helps to filter your inventory. You can set the following attributes and values by using the subscription-manager command:
+
+Role
+
+* Red Hat Enterprise Linux Server
+
+* Red Hat Enterprise Linux Workstation
+
+* Red Hat Enterprise Linux Compute Node
+
+Service-Level Agreement
+
+* Premium
+
+* Standard
+
+* Self-Support
+
+Usage
+
+* Production
+
+* Development/Test
+
+* Disaster Recovery
+
+## Inspecting Identity Certificates
+
+A registered system stores several certificates under the /etc/pki directory.
+
+The /etc/pki/product-default certificates
+* Identify the Red Hat products that are installed on the system.
+
+The /etc/pki/consumer certificate and key pair
+* Identifies the system.
+
+The /etc/pki/entitlement certificate and key pair
+* Authenticates the system to repositories.
+
+You can use the rct cat-cert command to inspect the certificates in more detail:
+
+```
+[root@host ~]# rct cat-cert /etc/pki/product-default/479.pem
+
++-------------------------------------------+
+	Product Certificate
++-------------------------------------------+
+
+Certificate:
+	Path: /etc/pki/product-default/479.pem
+	Version: 1.0
+	Serial: 12750047592154747826
+	Start Date: 2023-01-18 17:26:16+00:00
+	End Date: 2043-01-18 17:26:16+00:00
+
+...output omitted...
+
+Product:
+	ID: 479
+	Name: Red Hat Enterprise Linux for x86_64
+	Version: 9.3
+	Arch: x86_64
+	Tags: rhel-9,rhel-9-x86_64
+	Brand Type:
+	Brand Name:
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
