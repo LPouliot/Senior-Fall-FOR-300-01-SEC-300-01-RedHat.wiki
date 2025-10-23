@@ -1086,6 +1086,11 @@ Product:
 ```
 
 
+# Explain and Investigate RPM Software Packages
+
+Explain how software is provided as RPM packages, and investigate the DNF and RPM installed system packages.
+
+## Software Packages and RPM
 
 
 
