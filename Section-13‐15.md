@@ -537,6 +537,425 @@ Search for all regular files with more than one hard link:
 ...output omitted...
 ```
 
+# `Chapter 14.  Analyze Servers and Get Support`
+
+Investigate and resolve issues in the web-based management interface, getting support from Red Hat to help solve problems.
+
+# Analyze and Manage Remote Servers
+
+Activate the web console management interface to remotely manage and monitor the performance of a Red Hat Enterprise Linux server.
+
+## Describe the Web Console
+
+The web console is a web-based management interface for Red Hat Enterprise Linux. The interface is designed for managing and monitoring your servers, and is based on the open-source Cockpit service.
+
+You can use the web console to monitor system logs and to view graphs of system performance. Additionally, you can use your web browser to change settings by using graphical tools in the web console interface, including a fully functional interactive terminal session.
+
+
+## Enable the Web Console
+
+the web console is installed by default in all installation variants except in a minimal installation. You can use the following command to install the web console:
+```
+[root@host ~]# dnf install cockpit
+```
+
+Then, enable and start the cockpit.socket service, which runs a web server. This step is necessary if you need to connect to the system through the web interface.
+```
+[root@host ~]# systemctl enable --now cockpit.socket
+Created symlink /etc/systemd/system/sockets.target.wants/cockpit.socket -> /usr/lib/systemd/system/cockpit.socket.
+```
+
+If you are using a custom firewall profile, then you must add the cockpit service to firewalld to open port 9090 in the firewall:
+```
+[root@host ~]# firewall-cmd --add-service=cockpit --permanent
+success
+[root@host ~]# firewall-cmd --reload
+success
+```
+
+## Log in to the Web Console
+
+The web console provides its own web server. Launch your web browser to log in to the web console.
+
+Open https://servername:9090 in your web browser, where servername is the hostname or IP address of your server. The web console protects the connection by a Transport Layer Security (TLS) session. By default, the cockpit service installs the web console with a self-signed TLS certificate. When you connect to the web console for the first time, the web browser probably displays a security warning. The cockpit-ws(8) man page provides instructions on how to replace the TLS certificate with a correctly signed one.
+
+To log in to the web console, enter your username and password at the login screen. You can log in with the username and password of any local account on the system, including the root user.
+
+<img width="1320" height="670" alt="image" src="https://github.com/user-attachments/assets/9f8559c6-a65d-4fbc-80ad-0286aa099f65" />
+
+
+Click Log In.
+
+After you log in, the web console displays the username on the left side of the title bar. The default access to the web console is with limited rights, as you can see in the following Limited access button and in the "Web console is running in limited access mode" message.
+
+<img width="1320" height="67" alt="image" src="https://github.com/user-attachments/assets/1fad043b-f937-470a-901d-ef9f2839c145" />
+
+If your account is configured with the appropriate privileges, then you can escalate privileges by switching to administrative access, by clicking the Limited access or Turn on administrative access buttons. During the escalation privileges process, you need to enter your password. When you have escalated privileges, the Limited access button changes to Administrative access.
+
+You can switch back to limited access mode by clicking the Administrative access button and then clicking the Limit access button in the pop-up window that it shows.
+
+<img width="1320" height="67" alt="image" src="https://github.com/user-attachments/assets/3a319b52-7676-4d03-8f3b-96c432a8a5a0" />
+
+## Troubleshoot with the Web Console
+
+The web console is a powerful troubleshooting tool. You can monitor system statistics in real time, inspect system logs, and switch to a terminal session within the web console to gather additional information from the command-line interface.
+
+## Monitor System Statistics in Real Time
+
+Click the Overview button on the navigation bar to view information about the system, such as its type of hardware, operating system, hostname, and more. If you log in as a non-privileged user, then you can see all the information but not modify any value. The following image displays the Overview page.
+
+<img width="1320" height="796" alt="image" src="https://github.com/user-attachments/assets/ab941015-e980-49d2-abef-85c6eb4d1100" />
+
+Click View details and history on the Overview page to view details of current system performance for CPU activity, memory use, disk I/O, and network usage.
+
+<img width="1320" height="504" alt="image" src="https://github.com/user-attachments/assets/9d258833-797b-4b9d-aca6-d4009079ae9e" />
+
+## Inspect and Filter Syslog Events
+
+The Logs section in the navigation bar provides access to analysis tools for the system logs. You can use the scroll menus on the page to filter log messages by a logging date range, or priority, or both. The web console uses the current date as the default; you can click the date menu and specify any range of dates. Similarly, the Priority menu provides options that range from Debug and above (at the lowest level) to more specific severity conditions such as Alert and above or Error and above.
+
+<img width="1306" height="534" alt="image" src="https://github.com/user-attachments/assets/2d47ff13-c950-4cd4-bcef-12dc458c0309" />
+
+Click a row to view details of the log report. In the following example, note the first row that reports on a sudo log message.
+
+<img width="1320" height="361" alt="image" src="https://github.com/user-attachments/assets/34ecff72-7905-4f66-877a-cd84fc15e66a" />
+
+The following example shows the details that the web console displays when you click the sudo row. Details of the report include the selected log entry (sudo), the date, time, priority, and syslog facility of the log entry, and the hostname of the system that reported the log message.
+
+<img width="1305" height="570" alt="image" src="https://github.com/user-attachments/assets/e885706c-dcad-45a9-bc80-6a2f7788cf03" />
+
+
+## Run Commands from a Terminal Session
+
+The Terminal button in the navigation bar provides access to a fully functional terminal session within the web console interface. In this web console terminal, you can run arbitrary commands to manage and work with the system, and for tasks that the other web console tools do not support.
+
+## Create Diagnostic Reports
+
+A diagnostic report is a collection of configuration details, system information, and diagnostic information from a Red Hat Enterprise Linux system. Data that is collected in the report includes system logs and debug information that you can use to troubleshoot issues.
+
+To generate a diagnostic report, log in to the web console as a privileged user. Click the Diagnostic Reports button on the navigation bar to open the page that creates these reports. Click the Create report button to generate a new diagnostic report.
+
+<img width="1320" height="607" alt="image" src="https://github.com/user-attachments/assets/47d4030b-9f8c-4b36-bc54-29fa0f886261" />
+
+After some minutes, the interface displays Done! when the report is complete. Click the Download report button to save the report to your local system.
+
+<img width="840" height="287" alt="image" src="https://github.com/user-attachments/assets/8e8ee113-891d-4b38-b60e-5e3b716172d4" />
+
+## Manage System Services with the Web Console
+
+As a privileged web console user, you can stop, start, enable, and restart system services. Additionally, you can configure network interfaces, configure firewall services, administer user accounts, and more.
+
+## Configure Network Interfaces and the Firewall
+
+To manage firewall rules and network interfaces, click the Networking button on the navigation bar. The following example shows how to gather information about network interfaces and how to manage them.
+
+<img width="1300" height="765" alt="image" src="https://github.com/user-attachments/assets/91ab3676-10df-4fd2-bcf2-747d2e7a076f" />
+
+Click the appropriate interface name in the Interfaces section to access the management page. In this example, the eth0 interface is selected. The top part of the management page displays network traffic activity for the selected device. Scroll down to view configuration settings and management options.
+
+<img width="1320" height="719" alt="image" src="https://github.com/user-attachments/assets/c985c842-5e3c-48a7-a698-fc624943a5d9" />
+
+To modify or add configuration options in an interface, click the highlighted links for the wanted configuration. In this example, the IPv4 link shows a single IP address and netmask, 172.25.250.9/24 for the eth0 network interface. To add an IP address to the eth0 network interface, click the edit link.
+
+Click the + symbol on the right side of the Manual list selection to add an IP address. Enter an IP address and network mask in the appropriate fields. Click Apply to activate the new settings.
+
+<img width="840" height="713" alt="image" src="https://github.com/user-attachments/assets/d69be2a5-2983-4c65-a676-fdda3ec76074" />
+
+The display automatically switches back to the interface's management page where you can confirm the new IP address.
+
+<img width="1320" height="718" alt="image" src="https://github.com/user-attachments/assets/e7d1f815-506c-4013-95b0-930fc459fcf1" />
+
+## Administer User Accounts
+
+As a privileged user, you can create user accounts in the web console. Click Accounts on the navigation bar to view existing accounts. Click Create new account to open the account management page.
+
+<img width="1320" height="460" alt="image" src="https://github.com/user-attachments/assets/da3ffcbb-8fad-4eeb-a705-cf78c6760ce2" />
+
+# Create a Diagnostics Report
+
+Describe and use Red Hat Customer Portal key resources to find information from Red Hat documentation and the Knowledgebase.
+
+## Resources on the Red Hat Customer Portal
+
+The Red Hat Customer Portal at https://access.redhat.com/ gives customers access to documentation, downloads, tools, and technical expertise. The Knowledgebase enables customers to search for solutions, FAQs, and articles. The following list shows some functions of the Red Hat Customer Portal:
+
+Access official product documentation, solutions, and FAQs.
+
+* Submit and manage support cases.
+
+* Manage software subscriptions and entitlements.
+
+* Obtain software downloads, updates, and evaluations.
+
+* Access a catalog of security advisories for Red Hat products.
+
+* Access an integrated search engine for Red Hat resources.
+
+* Access white papers, information sheets, and multimedia presentations.
+
+* Participate in community discussions.
+
+Parts of the site are publicly accessible, whereas other areas require an active subscription. Visit https://access.redhat.com/help/ for help with accessing the Red Hat Customer Portal.
+
+## Contact Red Hat Customer Support
+
+The Red Hat Customer Portal provides access to technical support for customers with an active subscription. You can contact support by opening a support case or a chat session, or by phone. For detailed information, visit the https://access.redhat.com/support/policy/support_process address.
+
+
+## Prepare a Support Case
+
+Before contacting Red Hat support, it is important to gather relevant information for the report.
+
+Define the problem. State the problem and its symptoms specifically. Provide detailed steps to reproduce the problem.
+
+Gather background information. Which product and version are affected? Be ready to provide relevant diagnostic information. This information might include the output of the sos report command. For kernel problems, the information might consist of the system's kdump crash dump or a digital photo of the kernel backtrace that is displayed on the monitor of a crashed system.
+
+Determine the severity level. Red Hat uses four severity levels to classify issues. Urgent and High severity problem reports must be followed by a phone call to the relevant local support center (see https://access.redhat.com/support/contact/technicalSupport).
+
+<!--StartFragment-->
+Severity | Description
+-- | --
+Urgent (Severity 1) | A problem that severely impacts your use of the software in a production environment. This severity includes loss of production data or malfunctioning production systems. The situation halts your business operations, and no procedural workaround exists.
+High (Severity 2) | A problem where the software is functioning but its use in a production environment is severely reduced. The situation is causing a high impact on your business operations, and no procedural workaround exists.
+Medium (Severity 3) | A problem that involves partial, non-critical loss of use of the software in a production environment or development environment. The problem involves a medium to low impact on your business for production environments. The business continues to function by using a procedural workaround. For development environments, the situation is causing problems with migrating your project into production.
+Low (Severity 4) | A general usage question, reporting of a documentation error, or recommendation for a future product enhancement or modification. The problem involves low to no impact on your business or the performance or functioning of your system. The problem involves medium to low impact on your business for development environments, but your business continues to function by using a procedural workaround.
+
+<!--EndFragment-->
+
+## The sos Report Utility
+
+The sos report is generally the starting point for Red Hat technical support to investigate the reported problem. This utility provides a standardized way to collect diagnostic information that Red Hat technical support needs for investigating the reported issues. The sos report command collects various debugging information from one or more systems, and provides an option to remove sensitive data. This report is attached to the Red Hat support case. The sos collect command runs and collects individual sos reports from a specified set of nodes. The sos clean command obfuscates potentially sensitive information such as usernames, hostnames, IP or MAC addresses, or other user-specified data.
+
+The following list contains information that can be collected in a report:
+
+* The running kernel version
+
+* Loaded kernel modules
+
+* System and service configuration files
+
+* Diagnostic command output
+
+* A list of installed packages
+
+You can generate a diagnostics report to submit to Red Hat technical support by using either the web console or the command line.
+
+## Generate an sos Report from the Command Line
+
+Red Hat Enterprise Linux installs the sos report utility with the sos package:
+```
+[root@host ~]# dnf install sos
+...output omitted...
+Complete!
+```
+
+Generating the sos report requires root privileges. Run the sos report command to generate the report.
+```
+[root@host ~]# sos report
+...output omitted...
+Press ENTER to continue, or CTRL-C to quit.
+
+Optionally, please enter the case id that you are generating this report for []:
+...output omitted...
+Your sosreport has been generated and saved in:
+  /var/tmp/sosreport-host-2022-03-29-wixbhpz.tar.xz
+..output omitted...
+Please send this file to your support representative.
+```
+
+When you provide any support case ID in the previous command, the report attaches directly to the previously created support case. You can also use the sos report command --upload option to send the report to technical support.
+
+Verify that the sos report command created the archive file at the previous location.
+```
+[root@host ~]# ls -l /var/tmp/
+total 9388
+-rw-------. 1 root root 9605952 Mar 29 02:09 sosreport-host-2022-03-29-wixbhpz.tar.xz
+-rw-r--r--. 1 root root      65 Mar 29 02:09 sosreport-host-2022-03-29-wixbhpz.tar.xz.sha256
+...output omitted...
+```
+
+The sos clean command obfuscates personal information from the report.
+```
+[root@host ~]# sos clean /var/tmp/sosreport-host-2022-03-29-wixbhpz.tar.xz
+...output omitted...
+Press ENTER to continue, or CTRL-C to quit.
+...output omitted...
+The obfuscated archive is available at
+  /var/tmp/sosreport-host0-2022-03-29-wixbhpz-obfuscated.tar.xz
+...output omitted...
+Please send the obfuscated archive to your support representative and keep the mapping file private
+```
+
+## Send an sos Report to Red Hat Technical Support
+
+Select one of these methods to send an sos report to Red Hat Technical Support.
+
+* Send an sos report by using the sos report command --upload option.
+
+* Send an sos report to the Red Hat Customer Portal by attaching it with the support case.
+
+# Detect and Resolve Issues with Red Hat Insights
+
+Use Red Hat Insights to analyze servers for issues, remediate or resolve them, and confirm that the solution worked.
+
+## Introduction to Red Hat Insights
+
+Red Hat Insights is a predictive analytics tool to help you to identify and remediate threats to security, performance, availability, and stability on systems in your infrastructure that run Red Hat products. Red Hat delivers Red Hat Insights as a Software-as-a-Service (SaaS) product, so that you can deploy and scale it with no additional infrastructure requirements. In addition, you can take advantage of the latest recommendations and updates from Red Hat that apply to your deployed systems.
+
+Red Hat regularly updates the knowledge base, based on common support risks, security vulnerabilities, known-bad configurations, and other issues that Red Hat identifies. Red Hat validates and verifies the actions to mitigate or remediate these issues. With this support, you can proactively identify, prioritize, and resolve issues before they become a larger problem.
+
+For each detected issue, Red Hat Insights provides risk estimates and recommendations on how to mitigate or remediate the problem. These recommendations might suggest materials such as Ansible Playbooks, or provide step-by-step instructions to help you to resolve the issue.
+
+Red Hat Insights tailors recommendations to each system that you register to the service. To start using Red Hat Insights, install the agent in each client system to collect metadata about the runtime configuration of the system. This data is a subset of what you might provide to Red Hat Support by using the sosreport command to resolve a support ticket.
+
+You can limit or obfuscate the data that your client systems send. By limiting the data, you might block some analytic rules from operating, depending on what you limit.
+
+After you register a server and it completes the initial system metadata synchronization, you should be able to see your server and any recommendations for it in the Insights console in the Red Hat Cloud Portal.
+
+Red Hat Insights currently provides predictive analytics and recommendations for these Red Hat products:
+
+* Red Hat Enterprise Linux 6.4 and later
+
+* Red Hat Virtualization
+
+* Red Hat Satellite 6 and later
+
+* Red Hat OpenShift Container Platform
+
+* Red Hat OpenStack Platform 7 and later
+
+* Red Hat Ansible Automation Platform
+
+## Red Hat Insights Architecture Description
+
+When you register a system with Red Hat Insights, it immediately sends metadata about its current configuration to the Red Hat Insights platform. After registration, the system periodically updates the metadata that it provides to Red Hat Insights. The system sends the metadata with TLS encryption to protect it in transit.
+
+The Red Hat Insights platform analyzes the received data, and displays the result on the https://console.redhat.com/insights site.
+
+<img width="678" height="400" alt="image" src="https://github.com/user-attachments/assets/819c9636-2756-411d-a0df-4a6917618e86" />
+
+## Register a RHEL System with Red Hat Insights
+
+Use the rhc connect command to register your system to Red Hat and enable Red Hat Insights with a single command.
+```
+[root@host ~]# rhc connect -a host_key -o 117018
+Connecting host.lab.example.com to Red Hat.
+This might take a few seconds.
+
+● Connected to Red Hat Subscription Management
+● Connected to Red Hat Insights
+● Activated the Red Hat connector daemon
+
+Manage your Red Hat connector systems: https://red.ht/connector
+```
+
+## Install Red Hat Insights Clients
+
+Insights is included with Red Hat Enterprise Linux 9 as part of the subscription. Earlier versions of Red Hat Enterprise Linux servers required installing the insights-client package on the system. The insights-client package replaced the redhat-access-insights package starting with Red Hat Enterprise Linux 7.5.
+
+The Insights client periodically updates the metadata that is provided to Insights.
+
+Use the insights-client --register command to register the system with the Insights service and to upload initial system metadata.
+```
+[root@host ~]# insights-client --register
+This host has already been registered.
+Automatic scheduling for Insights has been enabled.
+Starting to collect Insights data for host.lab.example.com
+...output omitted...
+
+Writing RHSM facts to /etc/rhsm/facts/insights-client.facts ...
+Uploading Insights data.
+Successfully uploaded report from host.lab.example.com to account 60766.
+View the Red Hat Insights console at https://console.redhat.com/insights/
+View details about this system on console.redhat.com:
+https://console.redhat.com/insights/inventory/a47b1970-750b-4ff2-b79e-825efea65
+```
+
+Use the insights-client command to refresh the client's metadata.
+```
+[root@host ~]# insights-client
+Starting to collect Insights data for host.lab.example.com
+...output omitted...
+Writing RHSM facts to /etc/rhsm/facts/insights-client.facts ...
+Uploading Insights data.
+Successfully uploaded report from host.lab.example.com to account 60766.
+View details about this system on console.redhat.com:
+https://console.redhat.com/insights/inventory/a47b1970-750b-4ff2-b79e-825efea65e
+```
+
+On Red Hat Insights (https://console.redhat.com/insights), ensure that you are logged in and that the system is visible under the Inventory section of the web UI.
+
+## Detect Configuration Issues with the Advisor Service
+
+The Advisor service reports configuration issues that impact your systems. You can access the service from the Advisor → Recommendations menu.
+
+<img width="1920" height="926" alt="image" src="https://github.com/user-attachments/assets/9e7fb34a-82b9-4265-b04a-a5a66aac2e3c" />
+
+For each issue, Red Hat Insights provides information to help you to understand the problem, prioritize work to address it, determine what mitigation or remediation is available, and automate resolution with an Ansible Playbook. Red Hat Insights also provides links to Knowledgebase articles on the Customer Portal.
+
+<img width="1920" height="926" alt="image" src="https://github.com/user-attachments/assets/e24f4ecd-9106-4cb0-a93e-0d0d5058f87e" />
+
+The Advisor service evaluates in two categories the risk that an issue presents to your system:
+
+Total risk
+* Indicates the impact of the issue on your system.
+
+Risk of change
+* **Indicates the impact of the remediation action to your system. For example, you might need to restart the system.**
+
+
+## Assess Security with the Vulnerability Service
+
+The Vulnerability service reports common vulnerabilities and exposures (CVEs) that impact your systems. You access the service from the Vulnerability → CVEs menu.
+
+<img width="1920" height="926" alt="image" src="https://github.com/user-attachments/assets/b8ce158b-8a54-4d56-a417-2d0a50fd8257" />
+
+For each CVE, Insights provides additional information and lists the exposed systems. You can click the Remediate button to create an Ansible Playbook for remediation.
+
+<img width="1920" height="926" alt="image" src="https://github.com/user-attachments/assets/d92ea715-3eaa-4bb4-b6b7-414834876587" />
+
+## Analyze Compliance by Using the Compliance Service
+
+The Compliance service analyzes your systems and reports their compliance level to an OpenSCAP policy. The OpenSCAP project implements tools to verify the compliance of a system against a set of rules. Red Hat Insights provides the rules to evaluate your systems against different policies, such as the Payment Card Industry Data Security Standard (PCI DSS).
+
+## Update Packages with the Patch Service
+
+The Patch service lists the Red Hat Product Advisories that apply to your systems. It can also generate an Ansible Playbook, which you can run to update the relevant RPM packages for the applicable advisories. To access the list of advisories for a specific system, use the Patch → Systems menu. Click the Apply all applicable advisories button to generate the Ansible Playbook for a system.
+
+<img width="1920" height="926" alt="image" src="https://github.com/user-attachments/assets/7d68d3cf-7310-4a3e-ab87-eba2a63e4854" />
+
+## Compare Systems with the Drift Service
+
+With the Drift service, you can compare systems, or obtain a system history. You can use this service for troubleshooting, by comparing a system to a similar system, or to a previous system state. You can access the service from the Drift → Comparison menu.
+
+The following figure shows that you can use Red Hat Insights to compare the same system at two different times:
+
+<img width="1920" height="926" alt="image" src="https://github.com/user-attachments/assets/fc5d3947-728f-4a2f-8bf5-fbf3f4b837b2" />
+
+## Trigger Alerts with the Policies Service
+
+By using the Policies service, you can create rules to monitor your systems and send alerts when a system does not comply with your rules. Red Hat Insights evaluates the rules every time that a system synchronizes its metadata. You can access the Policies service from the Policies menu.
+
+<img width="1920" height="926" alt="image" src="https://github.com/user-attachments/assets/8cab3785-5cde-4d71-ba94-6009521f2c33" />
+
+## Inventory, Remediation Playbooks, and Subscriptions Monitoring
+
+The Inventory page provides a list of the systems that you registered with Red Hat Insights. The Last seen column displays the time of the most recent metadata update for each system. By clicking a system name, you can review its details and directly access the Advisor, Vulnerability, Compliance, and Patch services for that system.
+
+The Remediations page lists all the Ansible Playbooks that you created for remediation. You can download the playbooks from that page.
+
+By using the Subscription page, you can monitor your Red Hat subscription usage.
+
+
+
+
+
+
+
+
+
+
+
 
 
 
