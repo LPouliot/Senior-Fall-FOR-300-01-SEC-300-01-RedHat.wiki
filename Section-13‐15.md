@@ -475,22 +475,25 @@ The find command -size option rounds everything to single units. For example, th
 The find command -mmin option, followed by the time in minutes, searches for all files with content that changed n minutes ago. The file's time stamp is rounded down and supports fractional values with the +n and -n range.
 
 To search for all files with content that changed 120 minutes ago:
-```
-[root@host ~]# find / -mmin 120
-...output omitted...
-```
+
+> [root@host ~]# find / -mmin 120
+>
+> ...output omitted...
+
 
 The + modifier in front of the minutes finds all files in the / directory that changed more than n minutes ago. To search for all files with content that changed more than 200 minutes ago:
-```
-[root@host ~]# find / -mmin +200
-...output omitted...
-```
+
+> [root@host ~]# find / -mmin +200
+>
+> ...output omitted...
+
 
 The - modifier searches for all files in the / directory that changed less than n minutes ago. The following example lists files that changed less than 150 minutes ago:
-```
-[root@host ~]# find / -mmin -150
-...output omitted...
-```
+
+> [root@host ~]# find / -mmin -150
+>
+> ...output omitted...
+
 
 ## Search for Files Based on File Type
 
@@ -558,17 +561,20 @@ You can use the web console to monitor system logs and to view graphs of system 
 ## Enable the Web Console
 
 the web console is installed by default in all installation variants except in a minimal installation. You can use the following command to install the web console:
+
 ```
 [root@host ~]# dnf install cockpit
 ```
 
 Then, enable and start the cockpit.socket service, which runs a web server. This step is necessary if you need to connect to the system through the web interface.
+
 ```
 [root@host ~]# systemctl enable --now cockpit.socket
 Created symlink /etc/systemd/system/sockets.target.wants/cockpit.socket -> /usr/lib/systemd/system/cockpit.socket.
 ```
 
 If you are using a custom firewall profile, then you must add the cockpit service to firewalld to open port 9090 in the firewall:
+
 ```
 [root@host ~]# firewall-cmd --add-service=cockpit --permanent
 success
