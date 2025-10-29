@@ -517,12 +517,14 @@ Search for all directories in the /etc directory:
 ```
 
 Search for all soft links in the / directory:
-````
+
+```
 [root@host ~]# find / -type l
 ...output omitted...
 ```
 
 Search for all block devices in the /dev directory:
+
 ```
 [root@host ~]# find /dev -type b
 /dev/vda1
@@ -532,6 +534,7 @@ Search for all block devices in the /dev directory:
 The find command -links option followed by a number looks for all files with a specific hard link count. The number preceded by a + modifier looks for files with a higher count than the given hard link count. If the number precedes a - modifier, then the search is limited to files with a lower hard link count than the given number.
 
 Search for all regular files with more than one hard link:
+
 ```
 [root@host ~]# find / -type f -links +1
 ...output omitted...
